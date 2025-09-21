@@ -1,0 +1,728 @@
+Index: project-vazquez-pemmers/src/test/java/GraphconstructorTest.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import com.travelgraph.Graph_constructor;\r\nimport com.travelgraph.Stop;\r\nimport com.travelgraph.Connection;\r\nimport com.travelgraph.graphProperties;\r\nimport org.jgrapht.Graph;\r\nimport org.junit.jupiter.api.Test;\r\nimport static org.junit.jupiter.api.Assertions.*;\r\n\r\nimport java.sql.Array;\r\nimport java.util.ArrayList;\r\nimport java.util.List;\r\n\r\npublic class GraphconstructorTest {\r\n    @Test\r\n    /*ce test vérifie en temps O(V^2) que les noeuds du graphe contruit\r\n    par com.travelgraph.Graph_constructor correspondent à la liste de Stops utilisée\r\n    Trouver méthode plus rapide est chiant, mais serait pas mal.\r\n        =========Test passé======*/\r\n    void construct_stops() {\r\n        Graph_constructor constructor = new Graph_constructor() ;\r\n        Graph<Stop, Connection> G = constructor.G ;\r\n        graphProperties properties = constructor.properties ;\r\n        List<Stop> stops = properties.stops ;\r\n        assertTrue(G.vertexSet().size() == stops.size()) ;\r\n        for (Stop stop : stops) {\r\n            assertTrue(G.containsVertex(stop)) ;\r\n        }\r\n    }\r\n\r\n    void construct_edges() {\r\n        Graph_constructor constructor = new Graph_constructor() ;\r\n        Graph<Stop, Connection> G = constructor.G ;\r\n        graphProperties properties = constructor.properties ;\r\n        List<String> test_stops = new ArrayList<>();\r\n        test_stops.add(\"Herrmann-Debroux\");\r\n        test_stops.add(\"Demey\");\r\n        test_stops.add(\"Beaulieu\");\r\n        test_stops.add(\"Delta\");\r\n        Stop start_node = properties.stop_map.get(\"Herrmann-Debroux\") ;\r\n        for (int i = 0; i < test_stops.size(); i++) {\r\n            assert G.containsVertex(start_node);\r\n        }\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/project-vazquez-pemmers/src/test/java/GraphconstructorTest.java b/project-vazquez-pemmers/src/test/java/GraphconstructorTest.java
+--- a/project-vazquez-pemmers/src/test/java/GraphconstructorTest.java	(revision dce8869e739ad4ff0509c448a57d8189c5ceecf8)
++++ b/project-vazquez-pemmers/src/test/java/GraphconstructorTest.java	(date 1746545578339)
+@@ -1,23 +1,23 @@
+-import com.travelgraph.Graph_constructor;
+-import com.travelgraph.Stop;
+-import com.travelgraph.Connection;
+-import com.travelgraph.graphProperties;
+-import org.jgrapht.Graph;
+-import org.junit.jupiter.api.Test;
+-import static org.junit.jupiter.api.Assertions.*;
+-
+-import java.sql.Array;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+-public class GraphconstructorTest {
++import org.jgrapht.Graph;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import org.junit.jupiter.api.Test;
++
++import com.travelgraph.Connection;
++import com.travelgraph.GraphConstructor;
++import com.travelgraph.Stop;
++import com.travelgraph.graphProperties;
++
++public class GraphConstructorTest {
+     @Test
+     /*ce test vérifie en temps O(V^2) que les noeuds du graphe contruit
+     par com.travelgraph.Graph_constructor correspondent à la liste de Stops utilisée
+     Trouver méthode plus rapide est chiant, mais serait pas mal.
+         =========Test passé======*/
+     void construct_stops() {
+-        Graph_constructor constructor = new Graph_constructor() ;
++        GraphConstructor constructor = new GraphConstructor() ;
+         Graph<Stop, Connection> G = constructor.G ;
+         graphProperties properties = constructor.properties ;
+         List<Stop> stops = properties.stops ;
+@@ -28,7 +28,7 @@
+     }
+ 
+     void construct_edges() {
+-        Graph_constructor constructor = new Graph_constructor() ;
++        GraphConstructor constructor = new GraphConstructor() ;
+         Graph<Stop, Connection> G = constructor.G ;
+         graphProperties properties = constructor.properties ;
+         List<String> test_stops = new ArrayList<>();
+@@ -36,7 +36,7 @@
+         test_stops.add("Demey");
+         test_stops.add("Beaulieu");
+         test_stops.add("Delta");
+-        Stop start_node = properties.stop_map.get("Herrmann-Debroux") ;
++        Stop start_node = properties.stopMap.get("Herrmann-Debroux") ;
+         for (int i = 0; i < test_stops.size(); i++) {
+             assert G.containsVertex(start_node);
+         }
+Index: project-vazquez-pemmers/src/main/java/com/travelgraph/graphProperties.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.travelgraph;\r\n\r\nimport java.util.HashMap;\r\nimport java.util.List;\r\n\r\n\r\n/* Cette class serve de conteneur pour les propriétés de notre graphe résau.\r\n */\r\npublic class graphProperties {\r\n    public final HashMap<String, Stop> stop_map;\r\n    public final HashMap<String, Integer> route_data;\r\n    public final List<String[]> routes;\r\n    public final HashMap<String, String> trip_to_route;\r\n    public final List<String[]> stop_times;\r\n    public final List<Stop> stops;\r\n\r\n    public graphProperties(HashMap<String, Stop> stop_map,\r\n                           HashMap<String, Integer> route_data,\r\n                           HashMap<String, String> trip_to_route,\r\n                           List<String[]> routes,\r\n                           List<String[]> stop_times,\r\n                           List<Stop> stops) {\r\n        this.stop_map = stop_map;\r\n        this.route_data = route_data;\r\n        this.routes = routes;\r\n        this.trip_to_route = trip_to_route;\r\n        this.stop_times = stop_times;\r\n        this.stops = stops;\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/project-vazquez-pemmers/src/main/java/com/travelgraph/graphProperties.java b/project-vazquez-pemmers/src/main/java/com/travelgraph/graphProperties.java
+--- a/project-vazquez-pemmers/src/main/java/com/travelgraph/graphProperties.java	(revision dce8869e739ad4ff0509c448a57d8189c5ceecf8)
++++ b/project-vazquez-pemmers/src/main/java/com/travelgraph/graphProperties.java	(date 1746545578338)
+@@ -7,24 +7,24 @@
+ /* Cette class serve de conteneur pour les propriétés de notre graphe résau.
+  */
+ public class graphProperties {
+-    public final HashMap<String, Stop> stop_map;
+-    public final HashMap<String, Integer> route_data;
++    public final HashMap<String, Stop> stopMap;
++    public final HashMap<String, Integer> routeData;
+     public final List<String[]> routes;
+-    public final HashMap<String, String> trip_to_route;
+-    public final List<String[]> stop_times;
++    public final HashMap<String, String> tripToRoute;
++    public final List<String[]> stopTimes;
+     public final List<Stop> stops;
+ 
+-    public graphProperties(HashMap<String, Stop> stop_map,
+-                           HashMap<String, Integer> route_data,
+-                           HashMap<String, String> trip_to_route,
++    public graphProperties(HashMap<String, Stop> stopMap,
++                           HashMap<String, Integer> routeData,
++                           HashMap<String, String> tripToRoute,
+                            List<String[]> routes,
+-                           List<String[]> stop_times,
++                           List<String[]> stopTimes,
+                            List<Stop> stops) {
+-        this.stop_map = stop_map;
+-        this.route_data = route_data;
++        this.stopMap = stopMap;
++        this.routeData = routeData;
+         this.routes = routes;
+-        this.trip_to_route = trip_to_route;
+-        this.stop_times = stop_times;
++        this.tripToRoute = tripToRoute;
++        this.stopTimes = stopTimes;
+         this.stops = stops;
+     }
+ }
+Index: project-vazquez-pemmers/src/main/java/com/travelgraph/Connection.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.travelgraph;\r\n\r\n/*\r\n * Connection représente un trajet entre deux arrêts.\r\n * @param id identifiant du transport effectuant ce trajet\r\n * @param name numéro du transport (e.g. métro 5)\r\n * @param longName nom du transport de la forme \"arrêt 1 - arrêt 2\"\r\n */\r\n\r\nimport org.jgrapht.graph.DefaultEdge;\r\nimport java.util.ArrayList;\r\nimport java.util.List;\r\n\r\npublic class Connection\r\n    extends DefaultEdge\r\n{\r\n    public final String id;\r\n    public final String name;\r\n    public final String longName;\r\n    // timetable gard les heures de départ de cette connexion.\r\n    public List<String> timetable; //\r\n    \r\n    /*\r\n        Comme on crée une arête en spécifiant ses extrémités, est-ce que c'est utile ?\r\n        public final String source; // ID de la source\r\n        public final String destination; // ID de destination\r\n    */\r\n\r\n    public Connection(String id, String name, String longName) { //, String source, String destination) {\r\n        this.id = id;\r\n        this.name = name;\r\n        this.longName = longName;\r\n        // actuellement liste est non-triée.\r\n        this.timetable = new ArrayList<>() ;\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/project-vazquez-pemmers/src/main/java/com/travelgraph/Connection.java b/project-vazquez-pemmers/src/main/java/com/travelgraph/Connection.java
+--- a/project-vazquez-pemmers/src/main/java/com/travelgraph/Connection.java	(revision dce8869e739ad4ff0509c448a57d8189c5ceecf8)
++++ b/project-vazquez-pemmers/src/main/java/com/travelgraph/Connection.java	(date 1746545578337)
+@@ -5,20 +5,19 @@
+  * @param id identifiant du transport effectuant ce trajet
+  * @param name numéro du transport (e.g. métro 5)
+  * @param longName nom du transport de la forme "arrêt 1 - arrêt 2"
++ * @param timetable garde les heures de départ de cette connexion
+  */
+ 
+-import org.jgrapht.graph.DefaultEdge;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+-public class Connection
+-    extends DefaultEdge
+-{
++import org.jgrapht.graph.DefaultEdge;
++
++public class Connection extends DefaultEdge {
+     public final String id;
+     public final String name;
+     public final String longName;
+-    // timetable gard les heures de départ de cette connexion.
+-    public List<String> timetable; //
++    public List<String> timetable;
+     
+     /*
+         Comme on crée une arête en spécifiant ses extrémités, est-ce que c'est utile ?
+Index: project-vazquez-pemmers/src/test/java/LoaderTest.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import com.travelgraph.Loader;\r\nimport org.junit.jupiter.api.Test;\r\n\r\nimport java.util.List;\r\nimport java.util.Objects;\r\n\r\nimport static org.junit.jupiter.api.Assertions.assertTrue;\r\n\r\n/* Cette méthode teste si les contenus du fichier stop_times.csv de delijn ont été bien triés par la méthode\r\nDL_sort dans Loader. Test réussi\r\n */\r\npublic class LoaderTest {\r\n    @Test\r\n    public void load() {\r\n        Loader loader = new Loader();\r\n        List<String[]> DL_stop_times = loader.DL_stop_times ;\r\n        int prev_stop_sequence = 0 ;\r\n        String prev_trip_id = DL_stop_times.get(0)[0] ;\r\n        for (String[] stop_time : DL_stop_times) {\r\n            int cur_stop_sequence = Integer.parseInt(stop_time[3]);\r\n            String cur_trip_id = stop_time[0];\r\n            assertTrue((cur_stop_sequence == 1 + prev_stop_sequence &\r\n                    Objects.equals(cur_trip_id, prev_trip_id))\r\n                    ||\r\n                    cur_stop_sequence == 1);\r\n            prev_stop_sequence = cur_stop_sequence;\r\n            prev_trip_id = cur_trip_id;\r\n        }\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/project-vazquez-pemmers/src/test/java/LoaderTest.java b/project-vazquez-pemmers/src/test/java/LoaderTest.java
+--- a/project-vazquez-pemmers/src/test/java/LoaderTest.java	(revision dce8869e739ad4ff0509c448a57d8189c5ceecf8)
++++ b/project-vazquez-pemmers/src/test/java/LoaderTest.java	(date 1746545578339)
+@@ -13,18 +13,18 @@
+     @Test
+     public void load() {
+         Loader loader = new Loader();
+-        List<String[]> DL_stop_times = loader.DL_stop_times ;
+-        int prev_stop_sequence = 0 ;
+-        String prev_trip_id = DL_stop_times.get(0)[0] ;
+-        for (String[] stop_time : DL_stop_times) {
+-            int cur_stop_sequence = Integer.parseInt(stop_time[3]);
+-            String cur_trip_id = stop_time[0];
+-            assertTrue((cur_stop_sequence == 1 + prev_stop_sequence &
+-                    Objects.equals(cur_trip_id, prev_trip_id))
++        List<String[]> DLStopTimes = loader.DLStopTimes ;
++        int prevStopSequence = 0 ;
++        String prevTripId = DLStopTimes.get(0)[0] ;
++        for (String[] stopTime : DLStopTimes) {
++            int curStopSequence = Integer.parseInt(stopTime[3]);
++            String curTripId = stopTime[0];
++            assertTrue((curStopSequence == 1 + prevStopSequence &
++                    Objects.equals(curTripId, prevTripId))
+                     ||
+-                    cur_stop_sequence == 1);
+-            prev_stop_sequence = cur_stop_sequence;
+-            prev_trip_id = cur_trip_id;
++                    curStopSequence == 1);
++            prevStopSequence = curStopSequence;
++            prevTripId = curTripId;
+         }
+     }
+ }
+Index: project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.travelgraph;\r\n\r\nimport com.opencsv.CSVReader;\r\nimport java.io.File;\r\nimport java.io.FileReader;\r\nimport java.util.*;\r\n\r\n/**\r\n * Classe qui prend les CSV en données et produit une structure de graphe dynamique.\r\n */\r\n\r\n/*  NOTES:\r\n    Le code a l'air de prend beaucoup de place, regarder si on peut l'améliorer.\r\n\r\n    J'ai pas encore tout lu. Pour le moment, j'ai enlevé les méthodes `main()` et `load()` et mis un constructeur à la place,\r\n    puisque c'est ce qu'on veut faire: créer une instance de `Load` et qu'elle s'initialise en lisant nos fichiers.\r\n    À la ligne 116, j'ai aussi ajouté `reader.close();` (il faut penser à fermer le reader une fois ouvert, comme en Python).\r\n*/\r\n\r\npublic class Loader {\r\n    public final List<Stop> stops ;\r\n    public final HashMap<String, String> trip_to_route ;\r\n    public final List<String[]> stop_times ;\r\n    public final List<String[]> routes ;\r\n    public final List<String[]> DL_stop_times ; // cut soon\r\n    /* mange un route_id et donne l'indexe dans la liste de routes\r\n    de ce route_id.\r\n     */\r\n    public final HashMap<String, Integer> route_to_routeData; // space complexity?\r\n    /*\r\n    Cette méthode telecharge les données des fichiers CSV dans une\r\n    structure de données de graphe.\r\n     */\r\n    public Loader() {\r\n        // file directories\r\n        List<String> directories = new ArrayList<>(Arrays.asList(\"src/main/resources/GTFS/DELIJN\",\r\n                \"src/main/resources/GTFS/SNCB\", \"src/main/resources/GTFS/STIB\", \"src/main/resources/GTFS/TEC\"));\r\n        String stops_dir= \"/stops.csv\", trips_dir = \"/trips.csv\", stop_times_dir =\"/stop_times.csv\",\r\n                routes_dir = \"/routes.csv\";\r\n\r\n        //  ===== chargeant toute les fichiers CSV =====\r\n\r\n        // Loading stops from CSV as list.\r\n        List<Stop> stops = new ArrayList<>();\r\n        // loading trips.csv to route as dictionary - untested\r\n        HashMap<String, String> trip_route_dic= new HashMap<>();\r\n        // loading stop_times as a list - untested\r\n        List<String[]> stop_times = new ArrayList<>();\r\n        // loading routes.csv as list - untested\r\n        List<String[]> routes = new ArrayList<>();\r\n        // saving list of DL stop times for testing\r\n        List<String[]> DL_stop_times = new ArrayList<>();\r\n\r\n\r\n        for (String directory : directories) {\r\n            // Stops\r\n            File stops_file = new File(directory + stops_dir);\r\n            List<Stop> company_stops = read_Stops(stops_file);\r\n            stops.addAll(company_stops);\r\n            // [trip_id:route_id] K, V paires\r\n            File trips_file = new File(directory + trips_dir);\r\n            HashMap<String, String> company_trips = read_Trips(trips_file);\r\n            trip_route_dic.putAll(company_trips);\r\n            // stop_times info\r\n            File stop_time_file = new File(directory +  stop_times_dir);\r\n            List<String[]> company_stop_times = readCSV(stop_time_file);\r\n            if (Objects.equals(directory, \"src/main/resources/GTFS/DELIJN\")) {\r\n                DL_sort(company_stop_times);\r\n                // saufgarde du fichier trié pour tester dans LoaderTester.java\r\n                DL_stop_times = company_stop_times;\r\n            }\r\n            stop_times.addAll(company_stop_times);\r\n            // routes info\r\n            File routes_file = new File(directory + routes_dir);\r\n            List<String[]> company_routes = readCSV(routes_file);\r\n            routes.addAll(company_routes);\r\n            }\r\n        HashMap<String, Integer> route_data = new HashMap<>();\r\n        for (int i = 0; i < routes.size(); i++) {\r\n            route_data.put(routes.get(i)[0], i);\r\n        }\r\n\r\n        this.DL_stop_times = DL_stop_times ;\r\n        this.stops = stops ;\r\n        this.trip_to_route = trip_route_dic;\r\n        this.stop_times = stop_times ;\r\n        this.routes = routes ;\r\n        this.route_to_routeData= route_data ;\r\n        //  ===== chargement de fichier CSV terminé=====\r\n    }\r\n\r\n\r\n    /* Cette méthode rend les données de GTFS\\DELIJN\\stop_times.csv compatible avec le\r\n    format des autres fichiers, c'est-à-dire en format où les stops d'un trip_id sont\r\n    donnés en ordre.\r\n     */\r\n    public void DL_sort(List<String[]> stop_times){\r\n            stop_times.sort(new DL_comparator());\r\n    }\r\n\r\n    // cette méthode construit une liste de stations à partir du fichier de stops.\r\n    public List<Stop> read_Stops(File file) {\r\n        List<Stop> stops = new ArrayList<>();\r\n        List<String[]> data = readCSV(file);\r\n        for (String[] datum : data) {\r\n            Stop stop = new Stop(datum[0], datum[1], datum[2], datum[3]);\r\n            stops.add(stop);\r\n        }\r\n        return stops;\r\n    }\r\n\r\n    // cette méthode lit le fichier trips.CSV et renvoie un dictionnaire [trip_id: route_id]\r\n    public HashMap<String, String> read_Trips(File file) {\r\n        /*\r\n         ce dictionnaire permet d'accéder les infos d'une route\r\n         à partir d'un trip.\r\n         */\r\n        HashMap<String, String> trips = new HashMap<>();\r\n        List<String[]> data = readCSV(file);\r\n        for (String[] datum : data) {\r\n            trips.put(datum[0], datum[1]);\r\n        }\r\n        return trips;\r\n    }\r\n\r\n    // Cette méthode lit un CSV arbitraire\r\n    public final List<String[]> readCSV(File file) {\r\n        List<String[]> data = new ArrayList<>();\r\n        try {\r\n            CSVReader reader = new CSVReader(new FileReader(file));\r\n            int c = 0 ;\r\n            String[] line;\r\n            while((line = reader.readNext()) != null) {\r\n                // ignoring first line and blank entries\r\n                if (c == 0) {\r\n                    c++ ;\r\n                    continue;\r\n                }\r\n                if (line.length > 0 && !line[0].trim().isEmpty()) {\r\n                    data.add(line);\r\n                }\r\n            }\r\n            reader.close();\r\n        } catch (Exception e) {\r\n            e.printStackTrace() ;\r\n        }\r\n        return data;\r\n    }\r\n}\r\n\r\n/* Cette classe compare les Strings de forme  \"DELIJN-XXXXX\" où XXXXX\r\nest un nombre, par les valeurs des entiers à la fin de l'expression.\r\n */\r\nclass DL_comparator implements Comparator<String[]> {\r\n    // à faire: message d'erreur si les strings sont le mauvais format.\r\n    public int compare(String[] arr_1, String[] arr_2) {\r\n        String suffix_1 = arr_1[0].substring(7); // \"XXXXX\"\r\n        String suffix_2 = arr_2[0].substring(7); // \"XXXXX\"\r\n        // System.out.println(prefix_1 + suffix_1 +',' + prefix_2 + suffix_2);\r\n        int truncated_to_number_one = Integer.parseInt(suffix_1);\r\n        int truncated_to_number_two = Integer.parseInt(suffix_2);\r\n        if (truncated_to_number_one > truncated_to_number_two) {\r\n            return 1;\r\n        } else if (truncated_to_number_one < truncated_to_number_two) {\r\n            return -1;\r\n        }\r\n        else {\r\n            return Integer.parseInt(arr_1[3]) - Integer.parseInt(arr_2[3]);\r\n        }\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java b/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java
+--- a/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java	(revision dce8869e739ad4ff0509c448a57d8189c5ceecf8)
++++ b/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java	(date 1746545578338)
+@@ -1,9 +1,13 @@
+ package com.travelgraph;
+ 
+-import com.opencsv.CSVReader;
+ import java.io.File;
+ import java.io.FileReader;
+-import java.util.*;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.HashMap;
++import java.util.List;
++
++import com.opencsv.CSVReader;
+ 
+ /**
+  * Classe qui prend les CSV en données et produit une structure de graphe dynamique.
+@@ -19,87 +23,62 @@
+ 
+ public class Loader {
+     public final List<Stop> stops ;
+-    public final HashMap<String, String> trip_to_route ;
+-    public final List<String[]> stop_times ;
++    public final HashMap<String, String> tripToRoute ;
++    public final List<String[]> stopTimes ;
+     public final List<String[]> routes ;
+-    public final List<String[]> DL_stop_times ; // cut soon
+-    /* mange un route_id et donne l'indexe dans la liste de routes
+-    de ce route_id.
+-     */
+-    public final HashMap<String, Integer> route_to_routeData; // space complexity?
+     /*
+     Cette méthode telecharge les données des fichiers CSV dans une
+     structure de données de graphe.
+      */
+     public Loader() {
+         // file directories
+-        List<String> directories = new ArrayList<>(Arrays.asList("src/main/resources/GTFS/DELIJN",
+-                "src/main/resources/GTFS/SNCB", "src/main/resources/GTFS/STIB", "src/main/resources/GTFS/TEC"));
+-        String stops_dir= "/stops.csv", trips_dir = "/trips.csv", stop_times_dir ="/stop_times.csv",
+-                routes_dir = "/routes.csv";
++        List<String> directories = new ArrayList<>();
++        directories.addAll(Arrays.asList("src/main/resources/GTFS/DELIJN", "src/main/resources/GTFS/SNCB","src/main/resources/GTFS/STIB","src/main/resources/GTFS/TEC"));
++        String stopsDir= "/stops.csv", tripsDir = "/trips.csv", stopTimesDir ="/stop_times.csv",
++                routesDir = "/routes.csv";
+ 
+         //  ===== chargeant toute les fichiers CSV =====
+ 
+         // Loading stops from CSV as list.
+         List<Stop> stops = new ArrayList<>();
+         // loading trips.csv to route as dictionary - untested
+-        HashMap<String, String> trip_route_dic= new HashMap<>();
++        HashMap<String, String> tripRouteDic= new HashMap<>();
+         // loading stop_times as a list - untested
+-        List<String[]> stop_times = new ArrayList<>();
++        List<String[]> stopTimes = new ArrayList<>();
+         // loading routes.csv as list - untested
+         List<String[]> routes = new ArrayList<>();
+-        // saving list of DL stop times for testing
+-        List<String[]> DL_stop_times = new ArrayList<>();
+ 
+ 
+         for (String directory : directories) {
+             // Stops
+-            File stops_file = new File(directory + stops_dir);
+-            List<Stop> company_stops = read_Stops(stops_file);
+-            stops.addAll(company_stops);
++            File stopsFile = new File(directory + stopsDir);
++            List<Stop> companyStops = readStops(stopsFile);
++            stops.addAll(companyStops);
+             // [trip_id:route_id] K, V paires
+-            File trips_file = new File(directory + trips_dir);
+-            HashMap<String, String> company_trips = read_Trips(trips_file);
+-            trip_route_dic.putAll(company_trips);
++            File tripsFile = new File(directory + tripsDir);
++            HashMap<String, String> companyTrips = readTrips(tripsFile);
++            tripRouteDic.putAll(companyTrips);
+             // stop_times info
+-            File stop_time_file = new File(directory +  stop_times_dir);
+-            List<String[]> company_stop_times = readCSV(stop_time_file);
+-            if (Objects.equals(directory, "src/main/resources/GTFS/DELIJN")) {
+-                DL_sort(company_stop_times);
+-                // saufgarde du fichier trié pour tester dans LoaderTester.java
+-                DL_stop_times = company_stop_times;
+-            }
+-            stop_times.addAll(company_stop_times);
++            File stopTimeFile = new File(directory +  stopTimesDir);
++            List<String[]> companyStopTimes = readCSV(stopTimeFile);
++            stopTimes.addAll(companyStopTimes);
+             // routes info
+-            File routes_file = new File(directory + routes_dir);
+-            List<String[]> company_routes = readCSV(routes_file);
+-            routes.addAll(company_routes);
++            File routesFile = new File(directory + routesDir);
++            List<String[]> companyRoutes = readCSV(routesFile);
++            routes.addAll(companyRoutes);
+             }
+-        HashMap<String, Integer> route_data = new HashMap<>();
+-        for (int i = 0; i < routes.size(); i++) {
+-            route_data.put(routes.get(i)[0], i);
+-        }
+ 
+-        this.DL_stop_times = DL_stop_times ;
+         this.stops = stops ;
+-        this.trip_to_route = trip_route_dic;
+-        this.stop_times = stop_times ;
++        this.tripToRoute = tripRouteDic;
++        this.stopTimes = stopTimes ;
+         this.routes = routes ;
+-        this.route_to_routeData= route_data ;
+         //  ===== chargement de fichier CSV terminé=====
+     }
+ 
+ 
+-    /* Cette méthode rend les données de GTFS\DELIJN\stop_times.csv compatible avec le
+-    format des autres fichiers, c'est-à-dire en format où les stops d'un trip_id sont
+-    donnés en ordre.
+-     */
+-    public void DL_sort(List<String[]> stop_times){
+-            stop_times.sort(new DL_comparator());
+-    }
+ 
+     // cette méthode construit une liste de stations à partir du fichier de stops.
+-    public List<Stop> read_Stops(File file) {
++    public List<Stop> readStops(File file) {
+         List<Stop> stops = new ArrayList<>();
+         List<String[]> data = readCSV(file);
+         for (String[] datum : data) {
+@@ -110,7 +89,7 @@
+     }
+ 
+     // cette méthode lit le fichier trips.CSV et renvoie un dictionnaire [trip_id: route_id]
+-    public HashMap<String, String> read_Trips(File file) {
++    public HashMap<String, String> readTrips(File file) {
+         /*
+          ce dictionnaire permet d'accéder les infos d'une route
+          à partir d'un trip.
+@@ -128,44 +107,11 @@
+         List<String[]> data = new ArrayList<>();
+         try {
+             CSVReader reader = new CSVReader(new FileReader(file));
+-            int c = 0 ;
+-            String[] line;
+-            while((line = reader.readNext()) != null) {
+-                // ignoring first line and blank entries
+-                if (c == 0) {
+-                    c++ ;
+-                    continue;
+-                }
+-                if (line.length > 0 && !line[0].trim().isEmpty()) {
+-                    data.add(line);
+-                }
+-            }
++            data = reader.readAll();
+             reader.close();
+         } catch (Exception e) {
+             e.printStackTrace() ;
+         }
+         return data;
+     }
+-}
+-
+-/* Cette classe compare les Strings de forme  "DELIJN-XXXXX" où XXXXX
+-est un nombre, par les valeurs des entiers à la fin de l'expression.
+- */
+-class DL_comparator implements Comparator<String[]> {
+-    // à faire: message d'erreur si les strings sont le mauvais format.
+-    public int compare(String[] arr_1, String[] arr_2) {
+-        String suffix_1 = arr_1[0].substring(7); // "XXXXX"
+-        String suffix_2 = arr_2[0].substring(7); // "XXXXX"
+-        // System.out.println(prefix_1 + suffix_1 +',' + prefix_2 + suffix_2);
+-        int truncated_to_number_one = Integer.parseInt(suffix_1);
+-        int truncated_to_number_two = Integer.parseInt(suffix_2);
+-        if (truncated_to_number_one > truncated_to_number_two) {
+-            return 1;
+-        } else if (truncated_to_number_one < truncated_to_number_two) {
+-            return -1;
+-        }
+-        else {
+-            return Integer.parseInt(arr_1[3]) - Integer.parseInt(arr_2[3]);
+-        }
+-    }
+ }
+\ No newline at end of file
+Index: project-vazquez-pemmers/src/main/java/com/travelgraph/Graph_constructor.java
+===================================================================
+diff --git a/project-vazquez-pemmers/src/main/java/com/travelgraph/Graph_constructor.java b/project-vazquez-pemmers/src/main/java/com/travelgraph/Graph_constructor.java
+deleted file mode 100644
+--- a/project-vazquez-pemmers/src/main/java/com/travelgraph/Graph_constructor.java	(revision dce8869e739ad4ff0509c448a57d8189c5ceecf8)
++++ /dev/null	(revision dce8869e739ad4ff0509c448a57d8189c5ceecf8)
+@@ -1,88 +0,0 @@
+-package com.travelgraph;
+-import org.jgrapht.Graph;
+-import org.jgrapht.graph.DirectedMultigraph;
+-import java.util.HashMap;
+-import java.util.List;
+-import java.util.Set;
+-
+-/* Cette class prend les données dans le CSV par la classe Loader
+-et construit une structure de Multigraphe qui représente le résau de
+-transport.
+- */
+-
+-public class Graph_constructor {
+-    /* variables public final sont les propriétés du graphe qu'on voudra acceder
+-    plus tard
+-     */
+-    public final Graph<Stop, Connection> G;
+-    public final graphProperties properties;
+-
+-    public Graph_constructor() {
+-        // extrayant les infos du loader
+-        Loader loader = new Loader();
+-        List<Stop> stops = loader.stops;
+-        HashMap<String, String> trip_to_route = loader.trip_to_route;
+-        HashMap<String, Integer> route_data = loader.route_to_routeData;
+-        List<String[]> routes = loader.routes;
+-        List<String[]> stop_times = loader.stop_times;
+-
+-        // Construction du Graphe.
+-        Graph<Stop, Connection> graphData = new DirectedMultigraph<>(Connection.class);
+-        /* stop_map contient K, V = stop_id, stop où stop est l'objet dans le graph qui
+-        qui représente le stop qui a cet ID
+-         */
+-        HashMap<String, Stop> stop_map = construct_stops(graphData, stops);
+-        graphProperties properties = new graphProperties(
+-                stop_map, route_data, trip_to_route, routes, stop_times, stops);
+-
+-        this.G = graphData;
+-        this.properties = properties;
+-        // on construit les arrêtes du graphe à partir des propriétés.
+-        construct_edges(G, properties);
+-    }
+-
+-    // Cette méthode met les éléments de la liste d'éléments Stop comme les noeuds du graphe/
+-    public HashMap<String, Stop> construct_stops(Graph<Stop, Connection> G, List<Stop> stops) {
+-        HashMap<String, Stop> stop_map = new HashMap<>();
+-        for (Stop stop : stops) {
+-            G.addVertex(stop);
+-            stop_map.put(stop.id, stop);
+-        }
+-        return stop_map;
+-    }
+-
+-
+-    public void construct_edges(Graph<Stop, Connection> G, graphProperties properties) {
+-        String cur_trip_id = properties.stop_times.get(0)[0];
+-        String prev_stop_id = properties.stop_times.get(0)[2];
+-        for (String[] stop_time : properties.stop_times) {
+-            String trip_id = stop_time[0];
+-            String trip_departure_time = stop_time[1];
+-            String stop_id = stop_time[2];
+-            String route_id = properties.trip_to_route.get(trip_id);
+-            Integer index = properties.route_data.get(route_id);
+-            if (trip_id.equals(cur_trip_id)) {
+-                Set<Connection> connections = G.getAllEdges(properties.stop_map.get(prev_stop_id),
+-                        properties.stop_map.get(stop_id));
+-                for (Connection connection : connections) {
+-                    // si la connection existe déjà, on rajoute simplement ce trip.
+-                    if (connection.id.equals(route_id)) {
+-                        connection.timetable.add(trip_departure_time);
+-                        break;
+-                    }
+-                    // si la connection n'existait pas, on la rajoute avec l'heure d'arrivée de ce trip.
+-                    Connection connnection = new Connection(route_id,
+-                            properties.routes.get(index)[1], properties.routes.get(index)[2]);
+-                    G.addEdge(properties.stop_map.get(prev_stop_id),
+-                            properties.stop_map.get(stop_id), connnection);
+-                    connection.timetable.add(trip_departure_time);
+-                }
+-            } else {
+-                cur_trip_id = trip_id;
+-            }
+-            prev_stop_id = stop_id;
+-        }
+-
+-    }
+-}
+-
+Index: project-vazquez-pemmers/src/main/java/com/travelgraph/GraphConstructor.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/project-vazquez-pemmers/src/main/java/com/travelgraph/GraphConstructor.java b/project-vazquez-pemmers/src/main/java/com/travelgraph/GraphConstructor.java
+new file mode 100644
+--- /dev/null	(date 1746545578337)
++++ b/project-vazquez-pemmers/src/main/java/com/travelgraph/GraphConstructor.java	(date 1746545578337)
+@@ -0,0 +1,88 @@
++package com.travelgraph;
++import org.jgrapht.Graph;
++import org.jgrapht.graph.DirectedMultigraph;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Set;
++
++/**
++ * Cette classe prend les données dans le CSV par la classe Loader et construit une structure de multigraphe
++ * qui représente le réseau de transport.
++ */
++
++public class GraphConstructor {
++    /* variables public final sont les propriétés du graphe qu'on voudra acceder
++    plus tard
++     */
++    public final DirectedMultigraph<Stop, Connection> G;
++    public final graphProperties properties;
++
++    public GraphConstructor() {
++        // extrayant les infos du loader
++        Loader loader = new Loader();
++        List<Stop> stops = loader.stops;
++        HashMap<String, String> tripToRoute = loader.tripToRoute;
++        HashMap<String, Integer> routeData = loader.routeToRouteData;
++        List<String[]> routes = loader.routes;
++        List<String[]> stopTimes = loader.stopTimes;
++
++        // Construction du Graphe.
++        DirectedMultigraph<Stop, Connection> graphData = new DirectedMultigraph<>(Connection.class);
++        /* stop_map contient K, V = stop_id, stop où stop est l'objet dans le graph qui
++        qui représente le stop qui a cet ID
++         */
++        HashMap<String, Stop> stopMap = constructStops(graphData, stops);
++        graphProperties properties = new graphProperties(
++                stopMap, routeData, tripToRoute, routes, stopTimes, stops);
++
++        this.G = graphData;
++        this.properties = properties;
++        // on construit les arrêtes du graphe à partir des propriétés.
++        constructEdges(G, properties);
++    }
++
++    // Cette méthode met les éléments de la liste d'éléments Stop comme les noeuds du graphe/
++    public HashMap<String, Stop> constructStops(Graph<Stop, Connection> G, List<Stop> stops) {
++        HashMap<String, Stop> stopMap = new HashMap<>();
++        for (Stop stop : stops) {
++            G.addVertex(stop);
++            stopMap.put(stop.id, stop);
++        }
++        return stopMap;
++    }
++
++
++    public void constructEdges(Graph<Stop, Connection> G, graphProperties properties) {
++        String curTripId = properties.stopTimes.get(0)[0];
++        String prevStopId = properties.stopTimes.get(0)[2];
++        for (String[] stopTime : properties.stopTimes) {
++            String tripId = stopTime[0];
++            String tripDepartureTime = stopTime[1];
++            String stopId = stopTime[2];
++            String routeId = properties.tripToRoute.get(tripId);
++            Integer index = properties.routeData.get(routeId);
++            if (tripId.equals(curTripId)) {
++                Set<Connection> connections = G.getAllEdges(properties.stopMap.get(prevStopId),
++                        properties.stopMap.get(stopId));
++                for (Connection connection : connections) {
++                    // si la connection existe déjà, on rajoute simplement ce trip.
++                    if (connection.id.equals(routeId)) {
++                        connection.timetable.add(tripDepartureTime);
++                        break;
++                    }
++                    // si la connection n'existait pas, on la rajoute avec l'heure d'arrivée de ce trip.
++                    Connection connnection = new Connection(routeId,
++                            properties.routes.get(index)[1], properties.routes.get(index)[2]);
++                    G.addEdge(properties.stopMap.get(prevStopId),
++                            properties.stopMap.get(stopId), connnection);
++                    connection.timetable.add(tripDepartureTime);
++                }
++            } else {
++                curTripId = tripId;
++            }
++            prevStopId = stopId;
++        }
++
++    }
++}
++
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"2722444d-543d-430d-ae27-a41b919df5f9\" name=\"Changes\" comment=\"changé code pour utiliser le conteneur graphProperties.class et pour rajouter correctement (j'espère, non-testé) les connexions entre stops en actualisant le timetable associé à cette connexion.\" />\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"FileTemplateManagerImpl\">\r\n    <option name=\"RECENT_TEMPLATES\">\r\n      <list>\r\n        <option value=\"JUnit5 Test Class\" />\r\n        <option value=\"Class\" />\r\n      </list>\r\n    </option>\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"GitHubPullRequestSearchHistory\">{\r\n  &quot;lastFilter&quot;: {\r\n    &quot;state&quot;: &quot;OPEN&quot;,\r\n    &quot;assignee&quot;: &quot;tuesdaybornwhale&quot;\r\n  }\r\n}</component>\r\n  <component name=\"GithubPullRequestsUISettings\">{\r\n  &quot;selectedUrlAndAccountId&quot;: {\r\n    &quot;url&quot;: &quot;https://github.com/tuesdaybornwhale/Projet-Algo-2.git&quot;,\r\n    &quot;accountId&quot;: &quot;4e024f9d-7422-4313-a747-a63504c85527&quot;\r\n  }\r\n}</component>\r\n  <component name=\"ProblemsViewState\">\r\n    <option name=\"selectedTabId\" value=\"CurrentFile\" />\r\n  </component>\r\n  <component name=\"ProjectColorInfo\">{\r\n  &quot;customColor&quot;: &quot;&quot;,\r\n  &quot;associatedIndex&quot;: 4\r\n}</component>\r\n  <component name=\"ProjectId\" id=\"2wbP46AVCiFXxqgjwjqpgAjzCv6\" />\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\">{\r\n  &quot;keyToString&quot;: {\r\n    &quot;Application.GraphTest.executor&quot;: &quot;Run&quot;,\r\n    &quot;JUnit.GraphconstructorTest (1).executor&quot;: &quot;Run&quot;,\r\n    &quot;JUnit.GraphconstructorTest.executor&quot;: &quot;Run&quot;,\r\n    &quot;JUnit.LoaderTest.executor&quot;: &quot;Run&quot;,\r\n    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,\r\n    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,\r\n    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,\r\n    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,\r\n    &quot;git-widget-placeholder&quot;: &quot;main&quot;,\r\n    &quot;last_opened_file_path&quot;: &quot;C:/Users/vazqu/IdeaProjects/Projet-Algo-2/project-vazquez-pemmers/src/test&quot;,\r\n    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,\r\n    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,\r\n    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,\r\n    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,\r\n    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,\r\n    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,\r\n    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,\r\n    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,\r\n    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;\r\n  }\r\n}</component>\r\n  <component name=\"RecentsManager\">\r\n    <key name=\"CopyFile.RECENT_KEYS\">\r\n      <recent name=\"C:\\Users\\vazqu\\IdeaProjects\\Projet-Algo-2\\project-vazquez-pemmers\\src\\test\" />\r\n    </key>\r\n    <key name=\"MoveFile.RECENT_KEYS\">\r\n      <recent name=\"C:\\Users\\vazqu\\IdeaProjects\\Projet-Algo-2\\project-vazquez-pemmers\\src\\main\\resources\" />\r\n      <recent name=\"C:\\Users\\vazqu\\IdeaProjects\\Projet-Algo-2\\project-vazquez-pemmers\\src\\main\" />\r\n      <recent name=\"C:\\Users\\vazqu\\IdeaProjects\\Projet-Algo-2\\project-vazquez-pemmers\\src\\main\\java\\com.travelgraph\" />\r\n      <recent name=\"C:\\Users\\vazqu\\IdeaProjects\\Projet-Algo-2\\project-vazquez-pemmers\\src\\test\" />\r\n      <recent name=\"C:\\Users\\vazqu\\IdeaProjects\\Projet-Algo-2\\project-vazquez-pemmers\\src\" />\r\n    </key>\r\n    <key name=\"CreateTestDialog.Recents.Supers\">\r\n      <recent name=\"\" />\r\n    </key>\r\n    <key name=\"MoveClassesOrPackagesDialog.RECENTS_KEY\">\r\n      <recent name=\"com.travelgraph\" />\r\n    </key>\r\n    <key name=\"CreateTestDialog.RecentsKey\">\r\n      <recent name=\"\" />\r\n      <recent name=\"com.travelgraph\" />\r\n    </key>\r\n  </component>\r\n  <component name=\"RunManager\" selected=\"Application.GraphTest\">\r\n    <configuration name=\"GraphTest\" type=\"Application\" factoryName=\"Application\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"com.travelgraph.GraphTest\" />\r\n      <module name=\"project-vazquez-pemmers\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"com.travelgraph.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"GraphconstructorTest\" type=\"JUnit\" factoryName=\"JUnit\" nameIsGenerated=\"true\">\r\n      <module name=\"project-vazquez-pemmers\" />\r\n      <option name=\"PACKAGE_NAME\" value=\"\" />\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"GraphconstructorTest\" />\r\n      <option name=\"METHOD_NAME\" value=\"\" />\r\n      <option name=\"TEST_OBJECT\" value=\"class\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"LoaderTest\" type=\"JUnit\" factoryName=\"JUnit\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <module name=\"project-vazquez-pemmers\" />\r\n      <option name=\"PACKAGE_NAME\" value=\"\" />\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"LoaderTest\" />\r\n      <option name=\"TEST_OBJECT\" value=\"class\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <recent_temporary>\r\n      <list>\r\n        <item itemvalue=\"Application.GraphTest\" />\r\n        <item itemvalue=\"JUnit.LoaderTest\" />\r\n      </list>\r\n    </recent_temporary>\r\n  </component>\r\n  <component name=\"SharedIndexes\">\r\n    <attachedChunks>\r\n      <set>\r\n        <option value=\"bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.23774.435\" />\r\n        <option value=\"bundled-js-predefined-d6986cc7102b-f27c65a3e318-JavaScript-IU-251.23774.435\" />\r\n      </set>\r\n    </attachedChunks>\r\n  </component>\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"2722444d-543d-430d-ae27-a41b919df5f9\" name=\"Changes\" comment=\"\" />\r\n      <created>1746307106221</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1746307106221</updated>\r\n      <workItem from=\"1746307107848\" duration=\"393000\" />\r\n      <workItem from=\"1746361049124\" duration=\"1635000\" />\r\n      <workItem from=\"1746364603793\" duration=\"10420000\" />\r\n      <workItem from=\"1746381558859\" duration=\"12050000\" />\r\n      <workItem from=\"1746430417166\" duration=\"6573000\" />\r\n      <workItem from=\"1746444470319\" duration=\"6637000\" />\r\n      <workItem from=\"1746474951782\" duration=\"7525000\" />\r\n      <workItem from=\"1746538099274\" duration=\"2451000\" />\r\n    </task>\r\n    <task id=\"LOCAL-00001\" summary=\"Fucked around to get the project to work on my machine - your turn.\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746307330471</created>\r\n      <option name=\"number\" value=\"00001\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746307330471</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00002\" summary=\"documentation, making code shorter\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746361683603</created>\r\n      <option name=\"number\" value=\"00002\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00002\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746361683603</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00003\" summary=\"Documentation, raccourciçant le code. utilisant HashMap et pas HashTable.\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746367023757</created>\r\n      <option name=\"number\" value=\"00003\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00003\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746367023757</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00004\" summary=\"Made Test folder. Moved test for Stops from Loader.java to Graph_constructorTest.java&#10;&#10;Changed object type from double back into string for latitude and longitude in Stop class.&#10;&#10;Loader now only loads information from CSV&#10;&#10;Created Graph_constructor to construct graph from data provided by Loader.java\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746382743245</created>\r\n      <option name=\"number\" value=\"00004\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00004\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746382743245</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00005\" summary=\"actualisé Graph_constructorTest.java pour rendre le test plus robuste\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746383161655</created>\r\n      <option name=\"number\" value=\"00005\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00005\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746383161655</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00006\" summary=\"refactoring pour mettre Graph_constructor.java dans le bon fichier\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746387315490</created>\r\n      <option name=\"number\" value=\"00006\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00006\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746387315490</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00007\" summary=\"Created class DL_comparator, class Sequence_Comparator, and method DL_sort in Loader.java. &#10;&#10;==== NON-TESTÉS ====&#10;&#10;Ces objets s'utilisent pour rendre le fichier stop_times de DeLijn en format mignon comme les autres, voire commentaires&#10;&#10;Si ces méthodes marchent, ça rend la création des arrêtes (à écrire dans Graph_constructor.java) trivial\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746394735232</created>\r\n      <option name=\"number\" value=\"00007\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00007\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746394735232</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00008\" summary=\"nettoyage du code\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746394866234</created>\r\n      <option name=\"number\" value=\"00008\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00008\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746394866234</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00009\" summary=\"nettoyage du code\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746395368459</created>\r\n      <option name=\"number\" value=\"00009\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00009\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746395368459</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00010\" summary=\"création d'une variable public final Hashmap stop_map qui garde une fonction stop_id -&gt; stop, qui permet d'acceder un stop dans le graphe par son ID en temps constant.\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746395520821</created>\r\n      <option name=\"number\" value=\"00010\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00010\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746395520821</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00011\" summary=\"Created LoaderTest.java, qui pour l'instant contient un seul test qui vérifie si les données Delijn ont été chargées correctement et en particulier si elles ont été correctement triées pour correspondre aux autres fichiers\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746436701397</created>\r\n      <option name=\"number\" value=\"00011\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00011\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746436701397</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00012\" summary=\"documentation\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746436730050</created>\r\n      <option name=\"number\" value=\"00012\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00012\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746436730050</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00013\" summary=\"Debugging Loader pour faire que les données Delijn soient correctement chargées dans le même format que les données des autres entreprises. supprimé classe Sequence_comparator, sa fonction est maintenant contenue dans la classe DL_comparator, qui est la classe qui compare des stop_times de Delijn.&#10;&#10;Le chargement du fichier delijn est testé dans LoaderTester.java et il réussit le test\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746436887216</created>\r\n      <option name=\"number\" value=\"00013\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00013\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746436887216</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00014\" summary=\"idk what this is :( il a été crée automatiquement dans .idea\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746436927966</created>\r\n      <option name=\"number\" value=\"00014\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00014\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746436927966</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00015\" summary=\"Création de graphProperties.java qui garde les nombreuses propriétés de notre graphe dans un seul conteneur.\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746481128317</created>\r\n      <option name=\"number\" value=\"00015\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00015\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746481128317</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00016\" summary=\"rajouté un petit test GraphTest.class qui montre que deux objets connexion ne sont pas égaux pour Java même s'ils ont les mêmes infos. Changer ça serait un peu chiant parce-qu'il faudrait changer equals et Hashcode pour la class Connection.class\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746481219255</created>\r\n      <option name=\"number\" value=\"00016\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00016\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746481219255</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00017\" summary=\"rajouté une variable public List&lt;String&gt; timetable qui gard les heures de départ pour cette connexion\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746481356944</created>\r\n      <option name=\"number\" value=\"00017\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00017\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746481356944</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00018\" summary=\"rajouté une variable public List&lt;String&gt; timetable qui gard les heures de départ pour cette connexion\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746481373572</created>\r\n      <option name=\"number\" value=\"00018\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00018\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746481373572</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00019\" summary=\"plus de code en relation au concept d'égalité\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746481407633</created>\r\n      <option name=\"number\" value=\"00019\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00019\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746481407633</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00020\" summary=\"code test pour le constructeur pas fini du tout!\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746481469367</created>\r\n      <option name=\"number\" value=\"00020\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00020\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746481469367</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00021\" summary=\"rajouté HashMap&lt;String, Integer&gt; route_to_routeData dans Loader.class qui permet d'acceder en temps constant les données pour une route dans le contenu de routes.csv à partir du route_id\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746481582048</created>\r\n      <option name=\"number\" value=\"00021\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00021\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746481582048</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00022\" summary=\"changé code pour utiliser le conteneur graphProperties.class et pour rajouter correctement (j'espère, non-testé) les connexions entre stops en actualisant le timetable associé à cette connexion.\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1746481665162</created>\r\n      <option name=\"number\" value=\"00022\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00022\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1746481665162</updated>\r\n    </task>\r\n    <option name=\"localTasksCounter\" value=\"23\" />\r\n    <servers />\r\n  </component>\r\n  <component name=\"TypeScriptGeneratedFilesManager\">\r\n    <option name=\"version\" value=\"3\" />\r\n  </component>\r\n  <component name=\"Vcs.Log.Tabs.Properties\">\r\n    <option name=\"TAB_STATES\">\r\n      <map>\r\n        <entry key=\"MAIN\">\r\n          <value>\r\n            <State />\r\n          </value>\r\n        </entry>\r\n      </map>\r\n    </option>\r\n  </component>\r\n  <component name=\"VcsManagerConfiguration\">\r\n    <MESSAGE value=\"Fucked around to get the project to work on my machine - your turn.\" />\r\n    <MESSAGE value=\"documentation, making code shorter\" />\r\n    <MESSAGE value=\"Documentation, raccourciçant le code. utilisant HashMap et pas HashTable.\" />\r\n    <MESSAGE value=\"Made Test folder. Moved test for Stops from Loader.java to Graph_constructorTest.java&#10;&#10;Changed object type from double back into string for latitude and longitude in Stop class.&#10;&#10;Loader now only loads information from CSV&#10;&#10;Created Graph_constructor to construct graph from data provided by Loader.java\" />\r\n    <MESSAGE value=\"actualisé Graph_constructorTest.java pour rendre le test plus robuste\" />\r\n    <MESSAGE value=\"refactoring pour mettre Graph_constructor.java dans le bon fichier\" />\r\n    <MESSAGE value=\"Created class DL_comparator, class Sequence_Comparator, and method DL_sort in Loader.java. &#10;&#10;==== NON-TESTÉS ====&#10;&#10;Ces objets s'utilisent pour rendre le fichier stop_times de DeLijn en format mignon comme les autres, voire commentaires&#10;&#10;Si ces méthodes marchent, ça rend la création des arrêtes (à écrire dans Graph_constructor.java) trivial\" />\r\n    <MESSAGE value=\"nettoyage du code\" />\r\n    <MESSAGE value=\"création d'une variable public final Hashmap stop_map qui garde une fonction stop_id -&gt; stop, qui permet d'acceder un stop dans le graphe par son ID en temps constant.\" />\r\n    <MESSAGE value=\"Created LoaderTest.java, qui pour l'instant contient un seul test qui vérifie si les données Delijn ont été chargées correctement et en particulier si elles ont été correctement triées pour correspondre aux autres fichiers\" />\r\n    <MESSAGE value=\"documentation\" />\r\n    <MESSAGE value=\"Debugging Loader pour faire que les données Delijn soient correctement chargées dans le même format que les données des autres entreprises. supprimé classe Sequence_comparator, sa fonction est maintenant contenue dans la classe DL_comparator, qui est la classe qui compare des stop_times de Delijn.&#10;&#10;Le chargement du fichier delijn est testé dans LoaderTester.java et il réussit le test\" />\r\n    <MESSAGE value=\"idk what this is :( il a été crée automatiquement dans .idea\" />\r\n    <MESSAGE value=\"Création de graphProperties.java qui garde les nombreuses propriétés de notre graphe dans un seul conteneur.\" />\r\n    <MESSAGE value=\"rajouté un petit test GraphTest.class qui montre que deux objets connexion ne sont pas égaux pour Java même s'ils ont les mêmes infos. Changer ça serait un peu chiant parce-qu'il faudrait changer equals et Hashcode pour la class Connection.class\" />\r\n    <MESSAGE value=\"rajouté une variable public List&lt;String&gt; timetable qui gard les heures de départ pour cette connexion\" />\r\n    <MESSAGE value=\"plus de code en relation au concept d'égalité\" />\r\n    <MESSAGE value=\"code test pour le constructeur pas fini du tout!\" />\r\n    <MESSAGE value=\"rajouté HashMap&lt;String, Integer&gt; route_to_routeData dans Loader.class qui permet d'acceder en temps constant les données pour une route dans le contenu de routes.csv à partir du route_id\" />\r\n    <MESSAGE value=\"changé code pour utiliser le conteneur graphProperties.class et pour rajouter correctement (j'espère, non-testé) les connexions entre stops en actualisant le timetable associé à cette connexion.\" />\r\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"changé code pour utiliser le conteneur graphProperties.class et pour rajouter correctement (j'espère, non-testé) les connexions entre stops en actualisant le timetable associé à cette connexion.\" />\r\n  </component>\r\n  <component name=\"XDebuggerManager\">\r\n    <breakpoint-manager>\r\n      <breakpoints>\r\n        <line-breakpoint enabled=\"true\" type=\"java-line\">\r\n          <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java</url>\r\n          <line>120</line>\r\n          <option name=\"timeStamp\" value=\"1\" />\r\n        </line-breakpoint>\r\n        <line-breakpoint enabled=\"true\" type=\"java-line\">\r\n          <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Graph_constructor.java</url>\r\n          <line>26</line>\r\n          <option name=\"timeStamp\" value=\"5\" />\r\n        </line-breakpoint>\r\n        <line-breakpoint enabled=\"true\" type=\"java-line\">\r\n          <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java</url>\r\n          <line>19</line>\r\n          <option name=\"timeStamp\" value=\"8\" />\r\n        </line-breakpoint>\r\n        <line-breakpoint enabled=\"true\" type=\"java-line\">\r\n          <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/test/java/LoaderTest.java</url>\r\n          <line>11</line>\r\n          <option name=\"timeStamp\" value=\"12\" />\r\n        </line-breakpoint>\r\n        <line-breakpoint enabled=\"true\" type=\"java-method\">\r\n          <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java</url>\r\n          <line>33</line>\r\n          <properties class=\"com.travelgraph.Loader\" method=\"&lt;init&gt;\">\r\n            <option name=\"EMULATED\" value=\"true\" />\r\n            <option name=\"WATCH_EXIT\" value=\"false\" />\r\n          </properties>\r\n          <option name=\"timeStamp\" value=\"10\" />\r\n        </line-breakpoint>\r\n        <line-breakpoint enabled=\"true\" type=\"java-field\">\r\n          <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Connection.java</url>\r\n          <line>17</line>\r\n          <properties field=\"name\" class=\"com.travelgraph.Connection\" />\r\n          <option name=\"timeStamp\" value=\"11\" />\r\n        </line-breakpoint>\r\n      </breakpoints>\r\n    </breakpoint-manager>\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision dce8869e739ad4ff0509c448a57d8189c5ceecf8)
++++ b/.idea/workspace.xml	(date 1746545699825)
+@@ -4,7 +4,24 @@
+     <option name="autoReloadType" value="SELECTIVE" />
+   </component>
+   <component name="ChangeListManager">
+-    <list default="true" id="2722444d-543d-430d-ae27-a41b919df5f9" name="Changes" comment="changé code pour utiliser le conteneur graphProperties.class et pour rajouter correctement (j'espère, non-testé) les connexions entre stops en actualisant le timetable associé à cette connexion." />
++    <list default="true" id="2722444d-543d-430d-ae27-a41b919df5f9" name="Changes" comment="why weren't these commited before?">
++      <change afterPath="$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/GraphConstructor.java" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/GraphConstructor.class" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/graphProperties.class" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Connection.java" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Connection.java" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Graph_constructor.java" beforeDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/graphProperties.java" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/graphProperties.java" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/src/test/java/GraphconstructorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/src/test/java/GraphconstructorTest.java" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/src/test/java/LoaderTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/src/test/java/LoaderTest.java" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/Main.class" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/Main.class" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/Connection.class" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/Connection.class" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/GraphTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/GraphTest.class" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/Loader.class" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/Loader.class" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/Stop.class" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/classes/com/travelgraph/Stop.class" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/target/test-classes/GraphconstructorTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/test-classes/GraphconstructorTest.class" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/project-vazquez-pemmers/target/test-classes/LoaderTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/project-vazquez-pemmers/target/test-classes/LoaderTest.class" afterDir="false" />
++    </list>
+     <option name="SHOW_DIALOG" value="false" />
+     <option name="HIGHLIGHT_CONFLICTS" value="true" />
+     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+@@ -45,31 +62,31 @@
+     <option name="hideEmptyMiddlePackages" value="true" />
+     <option name="showLibraryContents" value="true" />
+   </component>
+-  <component name="PropertiesComponent">{
+-  &quot;keyToString&quot;: {
+-    &quot;Application.GraphTest.executor&quot;: &quot;Run&quot;,
+-    &quot;JUnit.GraphconstructorTest (1).executor&quot;: &quot;Run&quot;,
+-    &quot;JUnit.GraphconstructorTest.executor&quot;: &quot;Run&quot;,
+-    &quot;JUnit.LoaderTest.executor&quot;: &quot;Run&quot;,
+-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+-    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
+-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
+-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+-    &quot;last_opened_file_path&quot;: &quot;C:/Users/vazqu/IdeaProjects/Projet-Algo-2/project-vazquez-pemmers/src/test&quot;,
+-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
++  <component name="PropertiesComponent"><![CDATA[{
++  "keyToString": {
++    "Application.GraphTest.executor": "Run",
++    "JUnit.GraphconstructorTest (1).executor": "Run",
++    "JUnit.GraphconstructorTest.executor": "Run",
++    "JUnit.LoaderTest.executor": "Run",
++    "ModuleVcsDetector.initialDetectionPerformed": "true",
++    "RunOnceActivity.ShowReadmeOnStart": "true",
++    "RunOnceActivity.git.unshallow": "true",
++    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
++    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
++    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
++    "git-widget-placeholder": "Merging main",
++    "last_opened_file_path": "C:/Users/vazqu/IdeaProjects/Projet-Algo-2/project-vazquez-pemmers/src/test",
++    "node.js.detected.package.eslint": "true",
++    "node.js.detected.package.tslint": "true",
++    "node.js.selected.package.eslint": "(autodetect)",
++    "node.js.selected.package.tslint": "(autodetect)",
++    "nodejs_package_manager_path": "npm",
++    "project.structure.last.edited": "Modules",
++    "project.structure.proportion": "0.15",
++    "project.structure.side.proportion": "0.2",
++    "vue.rearranger.settings.migration": "true"
+   }
+-}</component>
++}]]></component>
+   <component name="RecentsManager">
+     <key name="CopyFile.RECENT_KEYS">
+       <recent name="C:\Users\vazqu\IdeaProjects\Projet-Algo-2\project-vazquez-pemmers\src\test" />
+@@ -154,7 +171,7 @@
+       <workItem from="1746430417166" duration="6573000" />
+       <workItem from="1746444470319" duration="6637000" />
+       <workItem from="1746474951782" duration="7525000" />
+-      <workItem from="1746538099274" duration="2451000" />
++      <workItem from="1746538099274" duration="2838000" />
+     </task>
+     <task id="LOCAL-00001" summary="Fucked around to get the project to work on my machine - your turn.">
+       <option name="closed" value="true" />
+@@ -332,7 +349,15 @@
+       <option name="project" value="LOCAL" />
+       <updated>1746481665162</updated>
+     </task>
+-    <option name="localTasksCounter" value="23" />
++    <task id="LOCAL-00023" summary="why weren't these commited before?">
++      <option name="closed" value="true" />
++      <created>1746545533313</created>
++      <option name="number" value="00023" />
++      <option name="presentableId" value="LOCAL-00023" />
++      <option name="project" value="LOCAL" />
++      <updated>1746545533313</updated>
++    </task>
++    <option name="localTasksCounter" value="24" />
+     <servers />
+   </component>
+   <component name="TypeScriptGeneratedFilesManager">
+@@ -370,24 +395,20 @@
+     <MESSAGE value="code test pour le constructeur pas fini du tout!" />
+     <MESSAGE value="rajouté HashMap&lt;String, Integer&gt; route_to_routeData dans Loader.class qui permet d'acceder en temps constant les données pour une route dans le contenu de routes.csv à partir du route_id" />
+     <MESSAGE value="changé code pour utiliser le conteneur graphProperties.class et pour rajouter correctement (j'espère, non-testé) les connexions entre stops en actualisant le timetable associé à cette connexion." />
+-    <option name="LAST_COMMIT_MESSAGE" value="changé code pour utiliser le conteneur graphProperties.class et pour rajouter correctement (j'espère, non-testé) les connexions entre stops en actualisant le timetable associé à cette connexion." />
++    <MESSAGE value="why weren't these commited before?" />
++    <option name="LAST_COMMIT_MESSAGE" value="why weren't these commited before?" />
+   </component>
+   <component name="XDebuggerManager">
+     <breakpoint-manager>
+       <breakpoints>
+         <line-breakpoint enabled="true" type="java-line">
+           <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java</url>
+-          <line>120</line>
++          <line>99</line>
+           <option name="timeStamp" value="1" />
+         </line-breakpoint>
+         <line-breakpoint enabled="true" type="java-line">
+-          <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Graph_constructor.java</url>
+-          <line>26</line>
+-          <option name="timeStamp" value="5" />
+-        </line-breakpoint>
+-        <line-breakpoint enabled="true" type="java-line">
+           <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java</url>
+-          <line>19</line>
++          <line>23</line>
+           <option name="timeStamp" value="8" />
+         </line-breakpoint>
+         <line-breakpoint enabled="true" type="java-line">
+@@ -397,7 +418,7 @@
+         </line-breakpoint>
+         <line-breakpoint enabled="true" type="java-method">
+           <url>file://$PROJECT_DIR$/project-vazquez-pemmers/src/main/java/com/travelgraph/Loader.java</url>
+-          <line>33</line>
++          <line>32</line>
+           <properties class="com.travelgraph.Loader" method="&lt;init&gt;">
+             <option name="EMULATED" value="true" />
+             <option name="WATCH_EXIT" value="false" />

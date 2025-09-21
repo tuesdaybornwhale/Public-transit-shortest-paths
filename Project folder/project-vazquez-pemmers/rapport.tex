@@ -1,0 +1,583 @@
+\documentclass[utf8]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+
+\usepackage[parfill]{parskip}
+\usepackage{fullpage}
+\usepackage{hyperref}
+\usepackage{amsfonts}
+
+\DeclareUnicodeCharacter{2217}{} % pour comportement bizarre bibtex, il reconnait pas '*'
+
+
+% code coloré
+%\usepackage{minted}
+%\setminted[python]{
+%    frame=lines,
+%    framesep=2mm,
+%    baselinestretch=1.2,
+%    fontsize=\small,
+%    linenos,
+%    breaklines
+%}
+
+% code noir et blanc
+\usepackage{listingsutf8}
+\lstset{
+    basicstyle=\small\ttfamily,
+    numbers=left,
+    numberstyle=\tiny,
+    frame=tb,
+    tabsize=4,
+    columns=fixed,
+    showstringspaces=false,
+    showtabs=false,
+    keepspaces
+}
+
+\usepackage{framed}
+
+\usepackage{amsthm,amsmath}
+\usepackage{tikz}
+
+\theoremstyle{définition}
+\newtheorem{dfn}{Définition}
+\newenvironment{definition}
+    {\bigskip\begin{leftbar}\begin{dfn}}
+    {\end{dfn}\end{leftbar}}
+
+\theoremstyle{remark}
+\newtheorem*{ex}{Exemple}
+\newenvironment{exemple}
+    {\begin{leftbar}\begin{ex}}
+    {\end{ex}\end{leftbar}}
+
+\theoremstyle{théorème}
+\newtheorem{thm}{Théorème}
+\newenvironment{theorem}
+    {\begin{leftbar}\begin{thm}}
+    {\end{thm}\end{leftbar}}
+
+
+% commandes
+
+\title{Algorithmique 2, projet d'année}
+\author{Célestin Pemmers, 000562451 \and Ashe Vazquez Nunez, 000577005}
+\date{16 mai 2025}
+
+\begin{document}
+\maketitle
+
+% ------------------------------------------------------------------------
+
+\section{Introduction}
+
+Dans ce rapport, nous abordons le problème de trouver un plus court chemin dans le réseau de transport publique belge. Dans la
+première section, nous décrivons et justifions les différents choix de modélisation qui mènent à une description rigoureuse
+du problème.
+
+Dans la deuxième section, nous discutons des nombreuses approches pour résoudre le problème qui existent dans la littérature
+scientifique. Nous expliquons un algorithme de plus court chemin pour ce problème, donné par \cite{El-Sherbeny} qui se
+base sur les algorithmes classiques ALT de plus courts chemins pour les réseaux statiques (pas dépendants du temps). Nous
+montreons rigoureusement la validité de cet algorithme et nous discutons son efficacité par rapport aux autres approches connues.
+
+Dans la troisième section, nous décrivons en détail notre choix de structure de données qui permet d'exécuter
+l'algorithme décrit. Nous justifions l'efficacité de la construction de cette structure, ainsi que son bon ajustement
+pour l'exécution de l'algorithme décrit à la section précédente.
+
+Dans la dernière section, nous présentons quelques variantes du problème qui pourraient être utiles pour un utilisateur
+du réseau de transport publique, et nous présentons des modifications de notre algorithme de base qui permettent de
+répondre à des requêtes de plus court chemin modifiées ou contraignées.
+
+% ------------------------------------------------------------------------
+
+\section{Description rigoureuse du problème}
+
+Soit un réseau de transport publique qui consiste d'un ensemble $S$ fini d'arrêts et un ensemble fini
+$E \subset \{s_1, s_2, \dots, s_n \,|\, n \in \mathbb{N}, s_i \in S\}$ de routes qui lient ces arrêts, où chaque
+route a un horaire associé qui donne le temps de départ et d'arrivée (nous supposons ici que nous quittons un arrêt dès que nous y arrivons)
+de chaque trajet en chaque arrêt. Nous nous demandons comment trouver un plus court chemin (en temps) entre deux arrêts, partant en un temps
+donné en entrée.
+
+Une première approche naturelle pour la modélisation de ce problème est de définir un graphe dirigé $G = (V,E)$ où les
+sommets sont les arrêts et les arcs $e = (u,v) \in E$ représentent l'existence d'un trajet direct entre les arrêts $u$
+et $v$. Par exemple, les arrêts \og Herrmann-Debroux \fg{} et  \og Delta \fg{}, car reliés par le métro 5, ont un trajet direct entre eux.
+
+Nous aimerions poser le poids comme une fonction positive qui donne le temps de trajet entre $u$ et $v$,
+mais cette approche n'est pas complète, car le temps d'un trajet minimal entre deux arrêts dépend du temps de départ, et
+alors n'est pas fixé comme dans un graphe classique. Les données sont alors mieux représentées par un graphe dont la fonction pondération dépend aussi du temps.
+
+Soit un arc $e = (u,v)$. On peut lui associer un ensemble $R_e$ (non-vide par hypothèse) de routes qui relient
+directement ces arrêts. Par exemple, si $u$ est Herrmann-Debroux et $v$ est Delta, la route R78 de Delijn
+et le métro 5 appartiennent à $R_e$. De plus, pour chaque $r \in R_e$ posons
+\[ T_r = \{(t_{1,r, d},t_{1,r, a}), (t_{2,r, d}, t_{2,r, a}), \dots , (t_{n,r, d}, t_{n,r, a}) \} \]
+un ensemble fini de couples où le couple $(t_{i,r, d}, t_{i,r, a})$ donne le temps de départ en $u$ et le temps d'arrivée
+en $v$ de la $i$-ème instance de la route (\og \textit{trip} \fg{}).
+
+Soit $e = (u,v)$, un arc du graphe représentant l'existence d'une connection entre deux arrêts. Nous posons $c_{e}(t)$,
+le temps minimal d'un trajet direct entre $u$ et $v$, partant au temps $t \in \mathbb{R}$. Ceci se calcule
+en prenant $\min_{r \in R_e} \{ \min_{(t_{i,r,a}, t_{i, r, d}) \in T_r} \{t_{i,r,d} - t \,|\, t_{i,r,a} \geq t \} \} $. Cette formule prend en
+compte le temps d'attente à l'arrêt $u$. Le réseau se représente alors comme un ensemble de graphes dirigés, pondérés,
+paramétrisés par le temps. $G_{t} = (V, E, c(t))$, où  $c(t) : E \to \mathbb{R}, e \mapsto c_{e}(t)$. Nous appelerons
+désormais ces graphes dont la pondération dépend d'une variable réelle des graphes \textit{dynamiques}, et les graphes
+pondérés \og usuels \fg{} des graphes statiques.
+
+Dans notre  modélisation, nous supposons que pour tout $e \in E$, la fonction $t \mapsto t + c_{e}(t)$ est croissante, c'est-à-dire que
+le temps de trajet entre deux sommets, commençant en n'importe quel temps, est positif. Pour une suite finie de sommets
+$ I = (s_0 = u, s_1, s_2, \dots, s_{n-1}, s_n = v)$ reliés par des arcs et un temps $t_0$ de départ, le temps minimal
+d'un trajet qui passe par ces sommets en ordre est défini par
+$ \mathcal{C}(I,t_0) = \sum_{i = 0}^{n-1} c_{(s_i, s_{i+1})}(t_i)$, où $t_i =\sum_{j=0}^{i-1} c_{(s_j,s_{j+1})}(t_j) $, car ceci est l'itinéraire
+qui prend toujours le meilleur trajet entre $s_i$ et $s_{i+1}$, disponible en le temps $t_i$ d'arrivée
+en $s_i$. Nous appellons ceci le coût de l'itinéraire $I$ commençant en $t_0$. Par convention, si un itinéraire entre
+$u$ et $v$ n'existe pas partant au temps $t_0$, on dit que $\mathcal{C}(I,t_0) = \infty$
+
+Nous avons maintenant les outils pour définir le problème de plus court chemin entre deux arrêts. Étant donnés $u$ et $v$,
+des sommets du graphe, et un temps de départ $t_0$, nous cherchons une suite finie de sommets
+$I = (s_0 = u, s_1, s_2, \dots, s_{n-1}, s_n = v)$ qui minimise parmi toutes les suites finies la fonction
+$\mathcal{C}(I,t_0)$.
+
+Notre formalisation de ce problème mélange celles de \cite{El-Sherbeny} et de \cite{Floyd}.
+Remarquons que nous ne considérons pas la généralisation de El-Sherbeny, qui inclut le
+concept de \og \textit{time windows} \fg{}, ni dans la description du problème ni dans sa résolution.
+
+% ------------------------------------------------------------------------
+
+\section{L'algorithme choisi}
+
+Dans cette section, nous présentons un algorithme donné originalement par \cite{El-Sherbeny} en 2013,
+qui généralise l'algorithme ALT pour les graphes statiques. Il s'agit d'une généralisation aux graphes dynamiques des
+algorithmes ALT (\textit{A*, Landmarks, and Triangle Inequality}) crédité à \cite{Goldberg_Harrelson} en 2005,
+qui sont eux-mêmes une généralisation de l'algorithme classique de \cite{Dijkstra} donné en 1959.
+
+    \subsection{Les algorithmes A* et ALT pour les graphes statiques}
+        L'algorithme de Dijkstra, désormais noté $D$, est un algorithme classique pour
+        trouver un plus court chemin dans un graphe dirigé pondéré positivement,
+        entre un point de départ (source) et tout autre sommet. L'algorithme
+        marche également pour trouver le plus court chemin d'une source à une seule
+        destination, car il est possible d'arrêter l'exécution lorsque le sommet
+        destination est traité et enlevé de la file à priorité. Nous notons cet algorithme $DOP$ (\textit{Dijkstra one pair}).
+        Évidemment, à destination fixée, l'exécution de $DOP$ est plus rapide que $D$. Par contre, dans le pire des cas,
+        leur temps d'éxecution est égal, et il est possible de trouver des graphes où $DOP$ est étonnamment lent.
+        
+        Considérons le graphe suivant:
+
+    \begin{center}
+    \usetikzlibrary {graphs,quotes}
+    \tikz \graph  [branch down] {
+        a [draw, circle] left-> ["6" red] b [draw, circle];
+        a [draw, circle] -> ["1"] c [draw, circle] -> ["1"] d [draw, circle] -> ["1"] e [draw, circle] -> ["1"] f [draw, circle] ->
+        ["1"] g [draw, circle] -> ["2"] h [draw, circle] ;};
+    \end{center}
+
+    Pour trouver le chemin plus court entre $a$ et $b$, l'algorithme $DOP$ partira toujours dans la direction la moins coûteuse,
+    et alors il ne visitera $b$ qu'après avoir visité les sommets $c$, $d$, $e$, $f$ et $g$.
+
+    La motivation pour les algorithmes A* vient du comportement pathologique de l'algorithme $DOP$ dans certains cas où il
+    cherche dans la \og mauvaise direction \fg{}, comme dans l'exemple ci-dessus. Le reste de cette section résume en grande partie les sections 2, 3 et 4 de l'article \cite{Goldberg_Harrelson}.
+
+    L'idée de l'algorithme A* est de définir une fonction dite \og heuristique \fg{} $h : V \to \mathbb{R}$, qui permet de définir
+    une nouvelle fonction poids $\omega_{h}$ à partir de la fonction poids de départ $\omega$:
+    $\omega_{h}(u, v) = \omega(u,v) +h(v) - h(u)$. Ceci redéfinit la longeur $l(P)$ d'un chemin $P$
+    entre deux sommets $u$ et $v$ quelconques comme étant $l'(P) = l(P) + h(v) - h(u)$. Ceci veut dire qu'un chemin $P$
+    est le plus court entre ses extrêmes pour la pondération $\omega$ si et seulement s'il l'est pour la pondération
+    $\omega_{h}$.
+
+    Or, si nous imposons que pour tout arc $(u,v) \in E$, $\omega(u,v) + h(v) - h(u) \geq 0$, le graphe pondéré par $\omega_{h}$
+    est toujours pondéré positivement. Ceci permet d'effectuer toujours un $DOP$ sur la nouvelle pondération. Nous appelons
+    les heuristiques qui vérifient cette propriété \textit{faisables} (\textit{feasible} en anglais). Une remarque importante pour
+    la suite est que si deux heuristiques sont faisables, leur maximum l'est aussi.
+
+    De plus, nous verrons que pour les \og bonnes \fg{} fonctions heuristiques, le temps de recherche de $DOP$ sur le nouveau graphe
+    pondéré est plus rapide que le temps pour la pondération de départ. Supposons que nous cherchions un plus court chemin
+    entre $u$ et $v$, et que nous disposions d'une fonction heuristique non-négative $h_v : V \to \mathbb{R} $ telle que $h_v (v) = 0$.
+    Cette heuristique est faisable. Un algorithme qui effectue $DOP$ sur un graphe après l'application d'une telle fonction
+    heuristique  est appelé un algorithme de borne inférieure (\textit{lower-bounding algorithm}).
+
+    Soient $s \in V$, et $d(s, v)$ la distance entre $s, v$ pour la pondération originale, et $d'(s,v)$ la distance pour
+    la pondération $\omega_{h_v}$. Si $d(s,v) = \infty$), on a trivialement que $h_v (s) \leq d(s,v)$.
+    Sinon, posons $P = (s_0 = s, s_1, \dots , s_{n-1}, s_n = v)$ un chemin qui réalise cette distance. Alors,
+    $$d(s,v) = \sum_{i=1}^{n-1} d(s_i, s_{i+1}) = \sum_{i=1}^{n-1} d'(s_i, s_{i+1}) + h_v (s_i) - h_v (s_{i+1}) =
+    d'(s,v) + h_v(s_i) - h_v (v) = d'(s,v) + h_v(s_i)$$ Il suit que $d(s,v) - h_v(s_i) = d'(s,v) \geq 0$. Ce calcul justifie
+    le nom \og algorithme de borne inférieure \fg{}, car la fonction heuristique $h_v$ sous-estime toujours la distance de tout
+    sommet $s$ à la destination $v$. En effet, les bornes inférieures uniformément plus serrées sont plus efficaces.
+
+    \begin{thm}
+        Soient $h_v, h_{v}'$ deux fonctions heuristiques faisables telles que $h_v (v) = h_{v}'(v) = 0$ et que pour tout
+        sommet s, on a $h_v (s) \leq h_{v}'(s)$. Soit $u \in V$. Alors, les sommets visités par
+        l'algorithme de borne inférieure qui cherche le plus court chemin entre $u$ et $v$ utilisant $h_{v}'$ est
+        un sous-ensemble des sommets visités par l'algorithme borne de inférieure qui utilise $h_{v}$
+    \end{thm}
+
+    En d'autres mots, un algorithme de borne inférieure qui utilise des meilleures bornes inférieures n'est jamais plus lent qu'un qui
+    utilise des pires. En particulier, $DOP$ est un algorithme de borne inférieure (trivial) où l'heuristique
+    est la fonction nulle; il en suit que tout algorithme A* de borne inférieure est au plus aussi lent que
+    l'algorithme $DOP$ classique. Nous avons ainsi une classe de fonctions heuristiques qui optimisent l'algorithme $DOP$.
+
+    Souvent, les fonctions heuristiques $h_v$ sont calculées dans un prétraitement, et stockées dans la
+    mémoire pour y accéder en temps constant lors d'une requête par l'utilisateur.
+    Pour les graphes dynamiques, une heuristique triviale est obtenue en  calculant la distance entre toutes paires
+    du graphe, ce qui permet de \og calculer \fg{} la distance entre deux sommets en accédant juste au tableau.
+    Par contre, ceci entraîne le stockage d'un tableau de taille $O(|V|^2)$. Dans le cas d'un graphe dynamique, ce
+    tableau dévient encore plus grand, car les distances entre sommets dépendent aussi du temps
+
+    Ainsi, une idée naturelle est de garder un tableau plus petit qui contient des informations bien choisies, afin
+    de trouver le fameux équilibre entre l'efficacité en temps et en espace. Les algorithmes ALT, publiés par
+    \cite{Goldberg_Harrelson}, se basent sur l'idée suivante: fixons un sommet $L$ (\textit{landmark}), et considérons deux
+    autres sommets $u$ et $v$. Par l'inégalité triangulaire, on sait que $d(u,L) \leq d(u, v) + d(v, L)$, et
+    similairement, $d(L,u) \leq d(L, v) + d(v, u)$. Ceci nous donne des bornes inférieures sur $d(u,v)$ et $d(v,u)$:
+    $d(u,v) \geq d(u, L) - d(v,L)$ et $d(v,u) \geq d(L,u) - d(L, v)$. Supposons que nous cherchons un plus court chemin d'un
+    sommet quelconque vers une destination $v$, alors pour un ensemble fini de \textit{landmarks} $\{L_i\}_{1 \le i \le n}$
+    l'heuristique $h_{v,L_i} (w) = d(w, L_i) - d(v, L_i) $ est faisable, et donc leur maximum
+    $h_v (w) = \max_{1 \le i \le n} {h_{v, L_i}(w)}$ est aussi faisable. Puisque pour tout $i \in \{1, \dots, n\}$ et tout $v \in V$,
+    nous avons $h_{v, L_i}(w) = 0$, il s'agit bien d'un algorithme faisable de borne inférieure, qui est donc au plus aussi lent
+    que l'algorithme $DOP$ classique. En termes de coût en mémoire, si le nombre de \textit{landmarks} est borné par une
+    constante, cet algorithme a besoin de $O(|V|)$ d'espace.
+
+    \subsection{Généralisation des algorithmes ALT aux graphes dynamiques}
+
+        L'algorithme présenté par \cite{El-Sherbeny} en 2013 généralise les algorithmes ALT pour les graphes dynamiques.
+        Ceci est une généralisation de l'algorithme de Dijkstra pour les graphes dynamiques.
+        \subsubsection{Version dynamique de Dijkstra}
+            Revenons au problème énoncé dans la partie 2. Supposons que le temps de départ du sommet $s$ est $t_0 = 0$.
+            Il est possible d'effectuer une recherche \og \textit{greedy} \fg{} tout à fait similaire
+            à celle de l'algorithme de Dijkstra classique, jusqu'à trouver le sommet destination $v$. Cet algorithme a été
+            mentionné au plus tard en 1969 par \cite{Dreyfus}. Pour faire ceci nous gardons, comme dans Dijkstra,
+            une file à priorité d'éléments de la forme
+            $(w, t(w))$, Avec $ w \in V, t \in \mathbb{R}^{+} \cup \{\infty\} $, et assignons au début à tout élément $w$ sauf
+            $v$ la valeur $ \infty $ et à $s$ la valeur nulle dans la file. Dans le tuple $(w,t(w))$, le nombre
+            $t(w)$ représente le temps de trajet minimal déjà trouvé entre $s$ et $w$. Pendant que la destination $v$ reste
+            dans la file, l'élément le plus prioritaire $(w,t(w))$ est supprimé (la file est ordonnée de manière inverse
+            à la variable temps), et pour tout arc partant de $w$, $e = (w, w')$, la valeur de $w'$ dans la file est
+            actualisée comme suit: $w'_{\textrm{new}}(t) = \max(w'(t), w(t) + c_{e}(t(w)))$. En d'autres mots, nous actualisons par le
+            maximum entre le temps du meilleur trajet déjà trouvé, et la somme du meilleur trajet à $w$ et le temps
+            de trajet entre $w$ et $w'$ partant au temps $t(w)$, qui, comme nous le montrerons bientôt, est le temps optimal
+            de trajet entre $s$ et $w$ partant au temps $0$. Puisque le nombre d'éléments dans la file est
+            fini, et à chaque tour de la boucle un élément de la file est retiré, l'algorithme termine. Notons que dans le cas particulier où $c_{e}(t)$ est
+            constante en $t$, nous retrouvons l'algorithme $DOP$ classique.
+
+            Dreyfus a donné cet algorithme sans preuve de sa validité. Ici, nous donnons une preuve qui modifie (très)
+            légèrement la preuve du dijkstra classique.
+
+            \begin{thm}
+                Soit $T(w)$, le temps minimal d'un trajet entre $s$ et $w$ partant de $s$ au temps $t = 0$.
+                Chaque fois qu'un élément $(w, t(w))$ est retiré de la file à priorité, $t(w)$ est $T(w)$.
+            \end{thm}
+
+            \begin{proof}
+                La preuve procède par récurrence sur le nombre de sommets rétirés. Le premier sommet retiré est la
+                source $s$, qui est rétiré avec sa valeur correcte de $T(s) = 0$
+
+                Ensuite, posons $n \in \mathbb{N}$, et supposons que les premiers $n$ sommets $v$ déjà retirés de
+                la file aint été retirés avec la valeur correcte de $T(v)$. Supposons par l'absurde que le $n+1$-ème sommet
+                $w$ soit retiré de la file avec une mauvaise valeur $t(w)$. Alors, il existe un chemin
+                $P = (w_0 = s, w_1, \dots , w_{m-1}, w_m = w)$ dont la longueur $l(P)$ est strictement inférieure
+                à $t(w)$. Nous sommes alors dans exactement un de deux cas suivants:
+
+                \begin{enumerate}
+                \item Si tous les sommets $w_0, \dots , w_{m-1}$ ont déjà été retirés de la file, alors le sommet $w_{m-1}$
+                en particulier a été retiré. Par l'hypothèse de récurrence, il a été retiré avec
+                $t(w_{m-1}) = T(w_{m-1})$. Lors du traitment de $w_{m-1}$, l'arc $(w_{m-1}, w)$ a été considéré, et alors
+                la valeur $t(w)$ a été mise (au moins) à $T(w)$. Ceci est une contradiction.
+
+                \item S'il existe un sommet dans $P$ qui n'est pas retiré, posons $p \in \mathbb{N}$ le nombre minimal
+                tel que $w_p$ n'est pas retiré de la file. Puisque $w$ est retiré avant $w_p$, on a $t(w) \leq t(w_p)$.
+                Soit $T(w_p, w, t) $ le temps minimal d'un trajet entre $w_p$ et $w$ partant au temps $t$. Nous savons
+                que le prédécesseur de $w_p$ dans le chemin $P$, $w_{p-1}$ est retiré de la file, et de plus que
+                l'arc $(w_{p-1}, w_p)$ fait partie d'un plus court chemin, et donc est lui-même un plus court chemin entre
+                $w_{p-1}$ et $w_p$. Alors,
+                $$T(w_p) = T(w_{p-1}) + T(w_{p-1}, w_p, T(w_{p-1})) = t(w_{p-1}) + c_{(w_{p-1}, w_p)}(t(w_{p-1})) = t(w_p)$$
+                Or, puisqu'un plus court chemin entre la source $s$ et $w$ passe par le sommet $w_p$, nous avons que
+                $$t(w_p) + T(w, v, t(w_p)) = T(w) < t(w) $$
+                (la dernière inégalité vient de notre hypothèse absurde). Finalement, puisque le temps de trajet entre
+                sommets est supposé positif, nous avons que
+                $$T(w_p) = t(w_p) < t(w)$$
+                Ceci contredit le fait que $t(w) \leq t(w_p)$, qui vient du fait que $w$ ait été retiré de la file avant
+                $w_p$.
+                \end{enumerate}
+
+                Vu que nous arrivons à une contradiction dans les deux cas, nous concluons que l'hypothèse est absurde.
+
+            \end{proof}
+        Ce dernier résultat nous assure que, comme dans l'algorithme $DOP$ statique, nous pouvons arrêter la procédure
+        lorsque le sommet destination est retiré de la file, sachant que sa valeur priorité est le temps optimal
+        d'un trajet depuis la source commençant au temps $t = 0$. Cette variante de Dijkstra pour trouver un plus court
+        chemin dans un graphe statique est désormais notée $DDOP$ (\textit{Dynamic Dijkstra One Pair}).
+
+        \subsubsection{En recherche d'une heuristique dynamique}
+            Comme dans le cas statique, nous présentons des heuristiques dynamiques $h : V \times \mathbb{R} \to \mathbb{R}$, qui permettent
+            de modifier la pondération de notre graphe dynamique. À partir de la famille de fonctions poids $\omega_t$,
+            on définit une nouvelle famille de poids comme suit:
+            $$\omega_{h,t}(v,w) = \omega_{t}(v,w) - h(v,t) + h(w, t + c_{(v,w)}(t))$$
+            La seule subtilité vient du fait que nous prennions la valeur de l'heuristique pour $w$ en le temps d'arrivée
+            en $w$, et pas le temps de départ en $t$ de $v$. Comme dans le cas statique, le même calcul direct montre
+            qu'un chemin est le plus court entre deux sommets dans le graphe modifié si et seulement s'il l'était pour
+            le graphe de départ. Dans le cas statique, nous avons remarqué que l'algorithme $DOP$ trouve le plus court chemin
+            entre une source et une destination lorsque l'heuristique induit une fonction poids qui est encore positive.
+            Pour le cas dynamique, il est en même:
+
+            \begin{dfn}[\og Condition Triangle \fg{} (CT) dans El-Sherbeny] \label{CT}
+            Soit $h(v,t)$ une fonction heuristique pour un graphe dirigé $(G = (V,E))$ dynamique, de fonction
+            poids $\omega_{t} : t \in \mathbb{R}$. Alors la condition suivante est appelée Condition Triangle:
+            $$\forall e = (u,v) \in E \quad h(u,t) \leq c_{e}(t) + h(v, t + c_{e}(t))$$
+            \end{dfn}
+
+            La condition CT\ref{CT} impose exactement que la pondération issue de $h(v,t)$ soit encore positive, et
+            donc que $DDOP$ trouvera toujours une chemin plus court pour la pondération de départ.
+
+            Comme dans le cas statique, nous voudrions également avoir une classe d'heuristiques qui systématiquement
+            améliorent le temps de recherche d'un plus court chemin. L'article de El-Sherbeny donne une condition
+            sur $h(v,t)$, qui est suffisante pour qu'un graphe dont la pondération est modifiée par une fonction
+            heuristique $h(v,t)$ donne encore une solution optimale pour la pondération de départ.
+
+            \begin{dfn}[\og \textit{First in first out} \fg{} (FIFO) dans El-Sherbeny] \label{FIFO}
+                Pour tout sommet $v$ et deux temps $t \leq t'$, nous avons que $t + h(v,t) \leq t' + h(v, t')$
+                \footnote{faute de frappe dans l'article d'origine}.
+            \end{dfn}
+            
+            Cette condition impose seulement que $h(v,t)$, ne peut pas être amélioré en arrivant plus tard en $v$. Ceci
+            semble raisonnable comme hypothèse, vu que $h(v,t)$ est souvent une estimation du temps optimal d'arrivée
+            d'un trajet entre $v$ et une destination partant au temps $t$.
+
+            El-Sherbeny donne une preuve du théorème suivant:
+
+            \begin{thm}[Efficacité d'une heuristique dynamique] \label{valid_dynamique}
+                Soit $h(v,t)$ une heuristique dynamique qui vérifie CT et FIFO.
+                Soient un chemin $P = v_0, v_1, \dots, v_k$, $t_0$ le temps de départ de $v_0$, $\sigma_0 = 0$ et
+                $\sigma_i = \sum_{j = 1}^{i-1} c_{(v_{i}, v_{i+1})}(t_0 + \sigma_j)$ le temps de trajet de ce chemin entre
+                $v_0$ et $v_i$, pour tout $i = 0, 1, \dots, k$.
+                Pour tout $t$, nous avons que $h(v_0, 0) \leq t_k + h(v_k, t_0 + \sigma_k)$.
+            \end{thm}
+
+            Prenons une heuristique $h_{d}(v,t)$ qui associe au sommet $d$ (destination) la valeur $0$ en tout temps
+            $t$, et qui vérifie les conditions FIFO et CT. Le théorème précédent assure que pour tout $t_0$,
+            s'il un existe chemin entre $v$ et $d$ partant au temps $t_0$, alors
+            $h(v,t_0) \leq \sigma + h(d, \sigma) = \sigma$, où $\sigma$ est le temps de trajet de ce chemin entre
+            $v$ et $d$. Par conséquent, les heuristiques qui respectent les propriétés CT et FIFO
+            sous-estiment le temps du trajet optimal. Elles sont donc les analogues dynamiques des algorithmes de
+            borne inférieure pour le cas statique, que nous avions introduits dans la section 2. Comme dans le cas
+            statique, les algorithmes A* dynamiques nés de cette classe d'heuristiques sont garantis de trouver le
+            plus court chemin entre deux sommets avec au moins la même rapidité que l'algorithme $DDOP$.
+
+            Il ne reste plus qu'à choisir une heuristique dans cette classe.
+
+            Une première approche que nous avions considérée est celle de \cite{Floyd}. Leur algorithme
+            consiste à construire un graphe statique qui associe à l'arc $(v,w) \in E$ le temps minimal d'un trajet quelconque
+            entre ces deux sommets. Puis, il construit par moyen de l'algorithme Floyd-Warshall, un tableau
+            $C \in \mathbb{R}^{|V|+|V|}$ qui en $C_{v,u}$ garde la distance minimale d'un trajet quelconque entre les sommets $v$
+            et $u$ dans ce graphe statique. Pour une recherche de plus court chemin entre une source $s$ et une destination
+            $s$, l'heuristique $h_{d}(v,t) = C_{v,d}$ est bien une borne inférieure sur le vrai temps de trajet (n'importe)
+            le temps $t$, donc il s'agit d'une heuristique correcte. Les auteurs ont comparé
+            favorablement le temps d'exécution de l'algorithme à celui de plusieurs alternatives. Nous n'avons pas
+            choisi cette option à cause du grand coût en espace.
+
+            Notre choix est l'algorithme suggéré par El-Sherbeny, qui généralise les algorithmes ALT vus dans la section
+            2.
+
+            Supposons que nous cherchions un plus court chemin entre une source $s$ et une destination $d$.
+            Reprenant nos notations de la section 2, soit $T(v,w, t)$ le temps minimal d'un trajet entre $v$ et $w$ qui
+            part au temps $t$. Supposons que nous disposions d'un sommet $L$ tel que nous connaissions $T(L,v,t)$ pour tous $v,t$.
+            Supposons de plus que nous sachions calculer la valeur (si elle existe)
+            $t^{\textrm{bad}} = \max\{t' : t'+T(L,v, t') \leq t\}$, qui en français est le dernier temps de départ de $L$ qui mène
+            à $v$ avant le temps $t$. Avec ces données, nous pouvons définir:
+            $$h_{L}(v,t) = \max\{T(L,d,t^{\textrm{bad}}) - T(L, v, t^{\textrm{bad}}), 0\}$$
+            
+            Dans la pratique, $T(L,v, t)$ est dur à calculer exactement pour tout $t$. Pour l'estimer, nous faisons un échantillonage dans suite de temps
+            $t_1 \leq t_2 \leq \dots \leq t_k$ des valeurs $T(L,v, t_i) : i = 1, 2, \dots, k$, et nous définissons
+            $t^{*} = \max\{t_i : t_i + T(L, v, t_i) \leq t\}$. Autrement dit, nous prenons le meilleur $t_i$ parmi ceux qui sont
+            échantillonnés. Nous utiliserons $t^{*}$ au lieu de $t^{\textrm{bad}}$ pour calculer $h_L$.
+
+            Si $t^{*}$ existe, alors par inégalité triangulaire $T(L, d, t^{*}) \leq T(L,v, t^{*}) + T(v, d, t)$,
+            et donc $T(L,d,t^{*}) - T(z, v, t^{*})$ sous-estime le temps de trajet entre $v$ et $d$ partant en $t$.
+
+            Désormais, notons $\tau = \{ t_1 , \dots , t_k \} $ l'ensemble des moments dans le temps de notre échantillonage (fini).
+
+            \begin{thm}
+                L'heuristique $h_{L}(v,t)$ définie comme $T(L,d,t^{*}) - T(L, v, t^{*})$ si $t^{*}$ existe et $0$ sinon
+                vérifie la condition FIFO.
+            \end{thm}
+
+        \begin{thm}
+            L'heuristique $h_{L}(v,t)$ définie comme $T(L,d,t^{*}) - T(L, v, t^{*})$ si $t^{*}$ existe et $0$ sinon
+            vérifie la condition CT.
+        \end{thm}
+
+% ------------------------------------------------------------------------
+
+\section{Implémentation pratique}
+
+Sans grande surprise, la structure de données utiliser pour modéliser le réseau de transports belge est un graphe,
+plus particulièrement un multigraphe dirigé. Ses sommets sont les différents arrêts, représentés par la classe \texttt{Stop},
+et ses arcs sont les routes, symbolisés par la classe \verb|Connection|.
+
+Décrivons à présent ces classes, ainsi que celles qui nous ont permis de créer cette structure de multigraphe dirigé.
+
+\subsection{Classes pratiques}
+
+Certains traitement récurrants dans des fichiers différents ont requis que nous créions des classes dédiées uniquement
+à certains calculs. Ces classes étant moins importantes que les autres, nous les décrivons brièvement ici.
+
+\begin{itemize}
+    \item \verb|EarthDistance|: Notre implémentation nécéssitera de connaître la distance entre deux arrêts afin de calculer
+    le temps de marche. Pour cela, nous aurons besoin régulièrement de calculer cette distance à partir des coordonnées géographiques
+    de deux arrêts, données en degrés décimaux. La formule, bien que complexe, se déduit facilement en remarquant qu'une
+    sphère peut être paramétrisée de la sorte: $(R \cos(\varphi) \cos(\lambda), R \cos(\varphi) \sin(\lambda), R \sin(\varphi))$,
+    où $R$ est le rayon de la sphère, $\varphi$ la latitude du point et $\lambda$ sa longitude. Remarquons que le produit
+    scalaire de $A$ et $B$ vaut
+    \begin{flalign*}
+        \langle A, B \rangle & = R^2 \left( \cos(\varphi_A) \cos(\lambda_A) \cos(\varphi_B) \cos(\lambda_B) + \cos(\varphi_A) \cos(\varphi_B) \sin(\lambda_A) \sin(\lambda_B) + \sin(\varphi_A) \sin(\varphi_B) \right) \\
+        & = R^2 \left( \cos(\varphi_A) \cos(\varphi_B) (\cos(\lambda_A) \cos(\lambda_B) + \sin(\lambda_A) \sin(\lambda_B)) + \sin(\varphi_A) \sin(\varphi_B) \right) \\
+        & = R^2 \left( \cos(\varphi_A) \cos(\varphi_B) \cos(\lambda_A - \lambda_B) + \sin(\varphi_A) \sin(\varphi_B) \right)
+    \end{flalign*}
+    De plus, comme $\langle A, B \rangle = \Vert A \Vert \cdot \Vert B \Vert \cdot \cos(\widehat{AOB}) = R^2 \cos(\widehat{AOB})$,
+    l'angle au centre $\widehat{AOB}$ entre $A$ et $B$ est donné par
+    \[
+        \widehat{AOB} = \arccos\left( \cos(\varphi_A) \cos(\varphi_B) \cos(\lambda_A - \lambda_B) + \sin(\varphi_A) \sin(\varphi_B) \right)
+    \]
+    Ainsi, la distance entre $A$ est $B$ vaut
+    \[
+        d(A,B) = R \cdot \widehat{AOB} = R \arccos\left( \cos(\varphi_A) \cos(\varphi_B) \cos(\lambda_A - \lambda_B) + \sin(\varphi_A) \sin(\varphi_B) \right)  
+    \]
+
+    \item \verb|TimeFunctions|: Cette classe contient deux méthodes statiques: une peut convertir une heure \verb|HH:MM:SS|
+    sous forme de \verb|String| en entier représentant cette heure en secondes, l'autre pour faire l'opération inverse.
+
+    \item \verb|DeLijnComparator|: Les données de \verb|GTFS/DELIJN/stop_times.csv| n'étant pas groupées par ordre de
+    \verb|trip_id| puis triées par ordre croissant de \verb|stop_sequence|, contrairement aux autres fichiers,
+    cette classe permettra de le faire une fois le fichier lu.
+
+    \item \verb|Company|: Comme le nom des différentes compagnies de transport sont souvent utilisés et que nous devons
+    parfois effectuer une boucle sur ceux-ci, cet \textit{enum} contient les différentes compagnies de transport, ainsi
+    qu'une méthode \verb|toPath()| qui en tire le nom du dossier (il suffit d'ajouter un \verb|/| à la fin du nom).
+\end{itemize}
+
+\subsection{Lecture des fichiers}
+
+Les fichiers sont lus par la classe \verb|Loader|. À chaque type de fichier \verb|.csv| donné correspond une méthode statique
+destinée à lire le fichier et à lui appliquer le traitement approprié. Ainsi, \verb|parseStops()| convertit les lignes
+des fichiers \verb|stops.csv| en une liste d'instances de \verb|Stop|, \verb|parseRoutes()| et \verb|parseStopTimes()|
+lisent les fichiers \verb|routes.csv| et \verb|stop_times.csv| respectivement et les convertissent en une liste de tableaux
+de \verb|String|, et \verb|parseTrips| crée un dictionnaire dont les clés sont les identifiants des trajets et les valeurs
+les identifiants des routes correspondantes. Également, \verb|parseStopTimes()| trie le traitement du fichier
+\verb|GTFS/DELIJN/stop_times.csv| grâce à \verb|DeLijnComparator|, comme mentionné à la section précédente.
+
+À noter que les fichiers \verb|stop_times.csv| étant particulièrement volumineux, il nous a fallu recourir à une astuce afin de lire
+les fichiers \verb|stop_times.csv| sans avoir de problèmes mémoires. En effet, toutes les méthodes mentionnées ci-dessus
+opérent sur tous les fichiers qui leur correspondent (ainsi, \verb|parseStops()| opère sur \textit{tous} les fichiers
+\verb|stops.csv|, et ce indépendamment de la compagnie de transports), à l'exception de \verb|parseStopTimes()|,
+qui est appelé tour à tour sur les différentes compagnies, car lire tous les fichiers \verb|stop_times.csv| en même temps
+s'est révélé poser de gros problèmes de mémoires. Également, les méthodes de \verb|Loader| sont statiques et renvoient
+leur traitement au lieu de les stocker, afin de ne pas éviter une redondance trop importante des mêmes informations
+(e.g. les différents arrêts).
+
+\subsection{Création du multigraphe dirigé}
+
+Pour créer notre multigraphe dirigé, nous avons utilisé la classe \verb|DirectedMultigraph| de la librairie
+\href{https://jgrapht.org/}{JGraphT}. Ce graphe utilise deux classes principales: \verb|Stop| et \verb|Connection|.
+
+\verb|Stop| représente un arrêt. Il possède des attributs correspondants aux données fournies dans les fichiers \verb|stops.csv|:
+un identifiant, un nom, et des coordonnées géographiques, ici converties en \verb|double|.
+
+\verb|Connection| représente une route entre deux arrêts. Elle possède un identifiant (\verb|route_id|), son nom abrégé et
+son nom complet, la compagnie à laquelle elle appartient, le type de transport qui l'emprunte, les horaires de départ
+de sa source et les horaires d'arrivée à sa destination. \newline
+Remarquons cependant qu'il nous faut laisser à l'utilisateur la possibilité de marcher. Ainsi, une propriété
+\verb|walkableDistance| donne la distance de marche entre deux arrêts lorsque la route empruntée\dots{} est celle qui
+consiste à marcher à pieds. Dans ce cas, les autres propriétés sont mises à \verb|null|, dans le cas des objets,
+ou à une chaîne de charactères vide, dans le cas des \verb|String|, avec le type de la route mis à \verb|"Walk"|. \newline
+Dans le cas où la route empruntée ne consiste pas à marcher, \verb|walkableDistance| est mis à 0.
+
+Le graphe du réseau de transport est alors construit comme suit: les instances de \verb|Stop| créées par \verb|Loader.parseStops()|
+sont ajoutées comme sommets du graphe. En parallèle, nous construisons un dictionnaire faisant correspondre à l'identifiant
+d'un arrêt l'arrêt correspondant. Les arrêtes sont ensuite créées compagnie par compagnie de la manière suivante:
+
+\begin{enumerate}
+    \item Commencer avec la première ligne de \verb|Loader.parseStopTimes| pour la compagnie choisie.
+    \item Récupérer les informations de la deuxième ligne.
+    \item Si le trajet actuel est le même que le précédent, et que les arrêts sont différents (afin d'éviter les doublons
+    dans les fichiers donnés et donc les boucles dans le graphe):
+    \begin{enumerate}
+        \item Récupérer les informations sur le trajet en cours: heure de départ, heure d'arrivée, identifiant de la route,
+        nom de la compagnie, type de transport, noms abrégé et complet de la route.
+        \item Si la compagnie est la SNCB, le type de transport doit être \verb|TRAIN (<TYPE>)|, où \verb|<TYPE>| correspond
+        au type de train emprunté (IC, S, L\dots{} BUS). Également, le nom \og abrégé \fg{} sera le même que le nom complet,
+        car remplacer, par exemple, \verb|Courtrai -- Poperinge| (le nom complet) par \verb|IC| (le nom abrégé) n'est guère
+        pertinent.
+        \item Récupérer les arcs entre l'arrêt précédent et l'arrêt actuel.
+        \item Si un arc avec l'identifiant de la route parcourue actuellement existe déjà, ajouter les heures de départ
+        et d'arrivée récupérées précédemment à ses listes d'horaires. Sinon, créer un arc avec les informations adéquates
+        et ajouter les heures de départ et d'arrivée à ses listes d'horaires.
+    \end{enumerate}
+    \item Sinon, le trajet précédent devient le trajet actuel.
+    \item Enfin, l'arrêt précédent devient l'arrêt actuel.
+    \item Répéter la procédure jusqu'à avoir traité toute la liste \verb|Loader.parseStopTimes|.
+\end{enumerate}
+
+Il ne reste plus qu'à prendre en compte les déplacements à pieds. Étant donné le nombre important de sommets dans le graphe,
+générer toutes les paires de sommets possibles et calculer la distance entre eux à partir de leurs coordonnées géographiques
+n'est pas possible, et cela fait crasher notre IDE. Aussi, faudra-t-il se montrer plus malin: dans l'algorithme $DDOP$
+utilisé pour calculer le plus court chemin entre deux arrêts, nous extrayons tour à tour les arrêts parcourus d'une file
+à priorité. Si l'algorithme est performant, nous ne devrions parcourir non pas l'entièreté des sommets du graphe,
+mais un sous-ensemble. L'astuce consiste alors, à chaque fois qu'un sommet est extrait de la file à priorité, à calculer
+la distance à pieds de ce sommet à tous les autres sommets du graphe, et à ne créer un \og arc de marche \fg{} que si
+cette distance est plus petite qu'une distance de marche maximale fixée (calculée à partir de \verb|maximumWalkingTime|
+et \verb|walkingSpeed| dans la classe \verb|DDOP|). Ainsi, si nous extrayons $m$ sommets de notre file à priorité,
+nous devrions avoir une complexité en $O(nm)$, au lieu de $O(n^2)$. Pour $m$ et des distances de marche suffisamment petits,
+cela peut jouer une différence considérable.
+
+\subsection{DDOP}
+
+La classe DDOP implémente l'algorithme DDOP discuté dans la section 3. Le constructeur est initialisé
+avec un ID de départ et destination, et execute l'algorithme, gardant l'itineraire (après construction)
+et le temps du meilleur trajet comme des attributs publiques.
+
+L'algorithme maintient un indexed priority queue $pq$\footnote{l'avantage du IDP
+est de pouvoir accéder en temps constant un stop dans la file par son indèxe, qui n'est
+pas normalement possible dans un pririty queue 'usuel' car la structure est donnée
+par la clé et pas par la valeur.},
+
+dont le code vient de IndexMinPQ.javao écrit par Robert Sedgewick et Kevin Wayne (bien connus dans ce cours).
+
+L'algorithme retire itérativement l'élément le plus prioritaire, et actualise
+les valeurs dans le IDP avec la méthode relaxEdges(stop, time), qui calcul le plus
+court trajet (au temps time) entre un Stop donné en input et tous les stops sur lequel il
+est incident.
+
+Les connections entre les stops qui se font à pied sont cruciaux pour le
+fonctionnement de l'algorithme, car sans ces arcs dans le graphe il n'y aurait
+pas manière d'accéder les différents stops des différentes entreprises, et aucune
+manière d'accéder les ID's différents d'un même stop 'conceptuel'. Par
+exemple, STIB garde plusieurs stopID's qui sont géographiquement très proches et
+partagent le nom 'DELTA', et ceux-ci ne sont pas connexes par le réseau de STIB.  La création de tous les objets
+$Connection$ qui représentent des trajets à pieds prend $O(|V|^2)$ en mémoire, et même la création de tous les liens
+qui correspondent à une marche de distance inférieure en temps à, par exemple, une heure, est coûteuse en mémoire. Ainsi,
+la création de ces arcs du graphe se fait au fur et au mesure dans l'execution de DDOP. On ne crée que des arcs
+de type 'Walk' que quand l'algorithme va les utiliser.
+
+Quand l'algorithme est terminé (c'est-à-dire, quand la destination est retirée de la file), la méthode $buildItinerary$
+reconstruit à partir du tableau $predecessors$ le trajet optimal. Nous remarquons que le format de notre réponse est un
+peu différente à celle donnée dans l'énoncé. On annonce chaque stop dans tout partie du trajet, et non seulement les
+'bornes' (le stop de début et fin).
+
+La classe DDOP accepte un tableau Heuristique sur lequel il modifierait ça recherche avec la méthode $calculateLandmarkHeuristic$. Nous n'avons pas eu le temps
+de tester sa fonctionalité. Il permet également un input vide pour la destination, qui pour lui signifie une recherche de
+plus court chemin entre la source et tout sommet.
+
+\newpage
+\subsection{\textit{Landmarks}}
+
+La classe landmarkHeuristicGenerator utilise une modfication d'un algorithme greedy de création de Landmark donnée
+dans Goldberg et Harrelson. \cite{Goldberg_Harrelson} Il rajoute itératifment le Landmark qui est le plus 'loin' des
+autres landmarks déjà rajoutés, afin de recouvrir le graphe de manière complète. La class crée un tableau $heuristicTable$
+qui garde les valeurs pour les accéder en temps constant dans DDOP.
+
+Malheureusement nous n'avons pas testé la fonctionalité de la création des landmarks.
+
+\newpage
+
+\bibliography{refs}
+\bibliographystyle{plain}
+\nocite{*}
+
+\end{document}

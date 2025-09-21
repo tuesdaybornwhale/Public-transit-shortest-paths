@@ -1,0 +1,35 @@
+<changelist name="Uncommitted_changes_before_Update_at_5_10_2025_9_25_PM_[Changes]" date="1746905136932" recycled="false" toDelete="true">
+  <option name="PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_5_10_2025_9_25_PM_[Changes]/shelved.patch" />
+  <option name="DESCRIPTION" value="Uncommitted changes before Update at 5/10/2025 9:25 PM [Changes]" />
+  <binary>
+    <option name="BEFORE_PATH" value="project-vazquez-pemmers/target/classes/com/travelgraph/Graph_constructor.class" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="project-vazquez-pemmers/rapport.pdf" />
+    <option name="AFTER_PATH" value="project-vazquez-pemmers/rapport.pdf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_5_10_2025_9_25_PM_[Changes]/rapport.pdf" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="project-vazquez-pemmers/rapport.synctex.gz" />
+    <option name="AFTER_PATH" value="project-vazquez-pemmers/rapport.synctex.gz" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_5_10_2025_9_25_PM_[Changes]/rapport.synctex.gz" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="project-vazquez-pemmers/target/classes/com/travelgraph/Loader.class" />
+    <option name="AFTER_PATH" value="project-vazquez-pemmers/target/classes/com/travelgraph/Loader.class" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_5_10_2025_9_25_PM_[Changes]/Loader.class" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="project-vazquez-pemmers/target/classes/com/travelgraph/DL_comparator.class" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="project-vazquez-pemmers/target/classes/Main.class" />
+    <option name="AFTER_PATH" value="project-vazquez-pemmers/target/classes/Main.class" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_5_10_2025_9_25_PM_[Changes]/Main.class" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="project-vazquez-pemmers/target/classes/com/travelgraph/Connection.class" />
+    <option name="AFTER_PATH" value="project-vazquez-pemmers/target/classes/com/travelgraph/Connection.class" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_5_10_2025_9_25_PM_[Changes]/Connection.class" />
+  </binary>
+</changelist>
